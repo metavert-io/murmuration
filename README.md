@@ -4,8 +4,6 @@
 
 https://github.com/user-attachments/assets/2c200df1-b397-4939-9823-591fe4f5eae8
 
-*A 60-second tour. Music: "Clinical Dread" by Jon Radoff.*
-
 Murmuration turns Solana’s long tail, its busiest, newest and longest-lived tokens, into a living 3D murmuration. Where each token flies is computed from how its price moves with every other token's. The threads between tokens come from correlation and from the wallets that trade them. Live trades arrive as sparks. Underneath is real mathematics: random matrix theory, spectral embedding, phase synchronisation, delay embeddings. Each of these answers a plain question about the market:
 
 - **How much of the long tail is really one bet?** The first eigenmode of the correlation matrix (the "market mode") explains about a third of all hourly movement. Tokens that follow it fly at the core; loners fly at the rim.
