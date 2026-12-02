@@ -2,7 +2,7 @@
 
 **Solana's long tail, flying as one flock.** Live at **[murmuration.metavert.io](https://murmuration.metavert.io)**.
 
-https://github.com/user-attachments/assets/2c200df1-b397-4939-9823-591fe4f5eae8
+https://github.com/user-attachments/assets/414ce406-fa10-4b89-9151-8d2ca26c2607
 
 Murmuration turns Solana’s long tail, its busiest, newest and longest-lived tokens, into a living 3D murmuration. Where each token flies is computed from how its price moves with every other token's. The threads between tokens come from correlation and from the wallets that trade them. Live trades arrive as sparks. Underneath is real mathematics: random matrix theory, spectral embedding, phase synchronisation, delay embeddings. Each of these answers a plain question about the market:
 
