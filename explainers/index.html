@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Murmuration explainers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: #0c0a08; color: #fff1d2; font-family: "Schibsted Grotesk", sans-serif; }
+  canvas { display: block; width: 960px; height: 540px; }
+  nav { padding: 10px 12px; font: 12px "JetBrains Mono", monospace; }
+  nav a { color: #c9a45a; margin-right: 12px; }
+  body.render nav { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="960" height="540"></canvas>
+<nav id="nav"></nav>
+<script src="lib.js"></script>
+<script src="data.js" onerror="window.SKY = null"></script>
+<script src="scenes/01-one-bet.js"></script>
+<script src="scenes/02-tides.js"></script>
+<script src="scenes/03-sky-layout.js"></script>
+<script src="scenes/04-skeleton.js"></script>
+<script src="scenes/05-currents.js"></script>
+<script src="scenes/06-beat.js"></script>
+<script src="scenes/07-replay.js"></script>
+<script src="scenes/08-shape.js"></script>
+<script src="scenes/09-first-wing.js"></script>
+<script src="scenes/10-gravity.js"></script>
+<script src="scenes/11-counterpoint.js"></script>
+<script src="scenes/12-memory.js"></script>
+<script>
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  // Fonts are only fetched when used, so ask for them explicitly before any frame.
+  window.ready = Promise.all([
+    document.fonts.load('500 21px "Schibsted Grotesk"'),
+    document.fonts.load('400 11px "JetBrains Mono"'),
+    document.fonts.load('500 11px "JetBrains Mono"'),
+  ]).then(() => document.fonts.ready);
+  // Renderer entry point: draw scene `id` at t seconds and return the frame.
+  window.frame = (id, t, type = 'image/png', q) => { M.draw(ctx, id, t); return canvas.toDataURL(type, q); };
+  window.sceneList = () => Object.values(M.scenes).map((s) => ({ id: s.id, dur: s.dur, poster: s.poster }));
+
+  // Preview in a normal browser: ?scene=<id> plays it in real time (?t=<s> holds one frame).
+  const params = new URLSearchParams(location.search);
+  if (params.has('render')) document.body.classList.add('render');
+  else {
+    document.getElementById('nav').innerHTML = Object.keys(M.scenes).map((id) => `<a href="?scene=${id}">${id}</a>`).join('');
+    const id = params.get('scene') || Object.keys(M.scenes)[0];
+    const hold = params.get('t');
+    window.ready.then(() => {
+      const t0 = performance.now();
+      const loop = () => { M.draw(ctx, id, hold != null ? +hold : (performance.now() - t0) / 1000); if (hold == null) requestAnimationFrame(loop); };
+      loop();
+    });
+  }
+</script>
+</body>
+</html>

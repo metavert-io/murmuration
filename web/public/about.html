@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sky" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Murmuration: the Solana market, drawn as a murmuration</title>
+<meta name="description" content="Solana’s long tail as one living flock: gathered where their prices move together, tied by the people who trade them, sparking with every trade. Live, from on-chain data.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Murmuration: a live 3D map of Solana’s long tail">
+<meta property="og:description" content="Solana’s long tail as one flock of particles, placed by how their hourly prices move together.">
+<meta property="og:image" content="about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0c0a08">
+<!-- <link rel="canonical" href="https://[the project's domain]/about.html"> : no domain yet -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="about/assets/system.css">
+<link rel="stylesheet" href="about/assets/ui/cards.css">
+<link rel="stylesheet" href="about/assets/motion/motion.css">
+<link rel="stylesheet" href="about/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="about/assets/layout/layout.css">
+<link rel="stylesheet" href="about/assets/icons/icon.css">
+<!-- <html lang="en" data-radius="sharp">; keep this <style> after the links: layout.css resets --ly-scale -->
+<style>
+:root {
+  --p-bg: #0c0a08; --p-surface: #181512; --p-ink: #ffffff; --p-muted: #8f8a84;
+  --p-accent: #c9a45a; --p-accent-ink: #0c0a08; --p-action: #c9a45a; --p-action-ink: #0c0a08;
+  --p-inv-bg: #ffffff; --p-inv-surface: #ebebeb; --p-inv-ink: #0c0a08; --p-inv-muted: #5c5b59;
+  --p-inv-accent: #0c0a08; --p-inv-accent-ink: #ffffff; --p-inv-action: #0c0a08; --p-inv-action-ink: #ffffff;
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-text: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.042em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="about/assets/ui/base.css">
+<link rel="stylesheet" href="about/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="about/assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="about/assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="about/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="about/assets/moments/moments.js">
+<link rel="modulepreload" href="about/assets/moments/lib.js">
+<link rel="modulepreload" href="about/assets/moments/word-highlight/moment.js">
+<link rel="modulepreload" href="about/assets/moments/iris-opens/moment.js">
+<!-- page CSS: only what sits inside a visual -->
+<style>
+  /* the hero's window: the app itself, its own bar over a capture of the sky */
+  .shot-win { border-radius: var(--r-md); overflow: hidden; background: #0c0a08; box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 30px 70px -30px rgb(0 0 0 / .8); }
+  .shot-win__bar { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 14px; border-bottom: 1px solid rgb(255 255 255 / .07); font: 400 13px/1 var(--font-text); color: #8f8a84; }
+  .shot-win__bar b { color: #fff; font-weight: 500; }
+  .shot-win__dots { display: flex; gap: 6px; } .shot-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a342d; }
+  .shot-win__bar .sp { flex: 1; }
+  .hero__window > .ly-piece.shot-win { bottom: 0; display: flex; flex-direction: column; }
+  .shot-win > img { display: block; width: 100%; flex: 1 1 0; min-height: 0; object-fit: cover; object-position: 50% 30%; }
+  /* the pause disc sits on the light painted ground: its focus ring takes the dark ink */
+  .hero__window { --action: #0c0a08; }
+  .hero--centred .hero__lead { color: var(--ink); }
+  @media (max-width: 639px) { .shot-win__bar .sp ~ span { display: none; } }
+  /* the app frame: the token list beside the open token, captured from the running app */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app > .app__pane--open { background: #0c0a08; }
+  .app > .app__pane--open > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right top; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  @media (max-width: 1023px) { .app .ui-win__row:nth-child(n+5) { display: none; } }
+  /* the concept cards: a still from each concept's animation, then its words */
+  .concept .panel { --p-h: 250px; }
+  .concept .frame__img { object-position: center; }
+  .concept__line { font-size: 17px; color: var(--p-accent); margin: -4px 0 2px; }
+  .concept__more { all: unset; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; vertical-align: middle; margin-left: 4px; font: 500 14px/1 var(--font-text); color: var(--p-accent); cursor: pointer; }
+  .concept__more:hover { color: #ffe1a3; }
+  .concept__more:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+  .concept__i { width: 20px; height: 20px; }
+  /* hover a still and its animation plays in place */
+  .concept .panel, .concept__frame { position: relative; cursor: zoom-in; }
+  .concept__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; pointer-events: none; }
+  .is-playing > .concept__video { opacity: 1; }
+  .concept .panel::after, .concept__frame::after { content: ""; position: absolute; right: 12px; top: 12px; width: 28px; height: 28px; border-radius: 50%; background: rgb(12 10 8 / .6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4 2.8v6.4L9.2 6z' fill='%23c9a45a'/%3E%3C/svg%3E") center / 12px no-repeat; box-shadow: inset 0 0 0 1px rgb(201 164 90 / .4); transition: opacity .3s ease; }
+  .is-playing::after { opacity: 0; }
+  /* a preview of the app is a door into it */
+  .shot-link { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; }
+  .shot-link__pill { display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 999px; background: var(--p-action); color: var(--p-action-ink); font: 500 15px/1 var(--font-text); opacity: 0; transform: translateY(6px); transition: opacity .25s ease, transform .25s ease; }
+  .shot-link__pill svg { width: 12px; height: 12px; }
+  .shot-link:hover .shot-link__pill, .shot-link:focus-visible .shot-link__pill { opacity: 1; transform: none; }
+  .shot-link:focus-visible { outline: 2px solid var(--p-accent); outline-offset: -4px; }
+  .shot-win, .app__pane--open { position: relative; }
+  .shot-win > img, .app__pane--open > img { transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+  .shot-win:hover > img, .app__pane--open:hover > img { transform: scale(1.025); }
+  .concept--open h3 { margin: 0; font-size: 20px; line-height: 1.25; }
+  .concept__frame { --p-h: 250px; height: var(--p-h); border-radius: var(--r-md); overflow: hidden; }
+  .concept__frame > .frame__img { width: 100%; height: 100%; object-fit: cover; }
+  .hero__window .loop-pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #0c0a08; }
+  @media (max-width: 639px) {
+    .concept .panel, .concept__frame { --p-h: 120px; }
+    .concept .concept__line { font-size: 15px; }
+    .concept__poem { display: none; }
+  }
+  /* the concept modal (page CSS: it sits over the page, not in a section) */
+  .cm-back { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: rgb(8 6 4 / .62); backdrop-filter: blur(10px); animation: cm-fade .25s ease both; }
+  .cm-back.cm-leaving { animation: cm-fade .2s ease reverse both; }
+  @keyframes cm-fade { from { opacity: 0 } }
+  .cm { position: relative; width: min(760px, 100%); max-height: calc(100svh - 48px); overflow-y: auto; padding: 28px 30px 30px; background: linear-gradient(180deg, #1a1612, #0f0d0b); border: 1px solid rgb(201 164 90 / .3); border-radius: 16px; box-shadow: 0 30px 100px rgb(0 0 0 / .6); color: #fff; animation: cm-in .35s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes cm-in { from { opacity: 0; transform: translateY(14px) scale(.98) } }
+  .cm-close { all: unset; position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: #e9e3d8; cursor: pointer; }
+  .cm-close:hover { background: rgb(201 164 90 / .12); }
+  .cm-close:focus-visible { outline: 2px solid var(--p-accent); }
+  .cm-eyebrow { font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--p-accent); margin: 0 0 6px; }
+  .cm-line { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; margin: 0 48px 16px 0; }
+  .cm-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; background: #0c0a08; border: 1px solid rgb(201 164 90 / .15); margin: 4px 0 18px; }
+  .cm-poem { font-size: 18px; line-height: 1.55; color: #fff1d2; }
+  .cm-h { font: 500 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--p-accent); margin: 22px 0 6px; }
+  .cm-p { font-size: 15px; line-height: 1.6; color: #d9d2c7; margin: 0 0 10px; }
+  .cm-math { margin-top: 18px; padding: 4px 18px 8px; border-left: 2px solid rgb(201 164 90 / .5); background: rgb(201 164 90 / .05); border-radius: 0 10px 10px 0; }
+  .cm-go { margin-top: 18px; }
+  /* the two ground sections hold one screen at every width, like every other section */
+  #market, #faq { --g-screen: calc(var(--h, 1) * 100svh); }
+  /* the name across the .wrap: eleven letters, hand-set per width */
+  #contact .close__word { font-size: clamp(48px, 15.2vw, 222px); line-height: 1.04; }
+  @media (max-width: 639px) { #contact .close__word { font-size: 14.6vw; } }
+  /* the main action keeps its gold on the lit footer, one look everywhere */
+  #contact { --action: var(--p-action); --action-ink: var(--p-action-ink); }
+  /* the wallet capture: the panel at the frame's top left */
+  #wallet .frame__img { object-position: left top; }
+  /* the data diagram's frame */
+  #data .dg-frame { margin-top: var(--s-7); }
+</style>
+</head>
+<body>
+<!-- type: software (site-kind software)
+     deal: hero centred, nav nav-mega, close close-word, footer footer-statement, rhythm dark-band (the inverse band is #wallet),
+           buttons pill, mark initial, lit ground sky, grounds bg-mist (#market) and bg-band (#faq),
+           palette warm-black-gold (the app's own warm black and old gold), type schibsted, radius sharp
+     effect: painterly-landscape in the hero frame; concept cards carry stills from the project's own explainer animations
+     moments: word-highlight in #market (the market-mode statement turns to ink as you read it),
+              iris-opens on #wallet (the page's ground turns to the light band through a disc) -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">M</span>Murmuration</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#forms">Structure</a></div>
+      <div class="nav__item"><a class="nav__link" href="#moves">Motion</a></div>
+      <div class="nav__item"><a class="nav__link" href="#people">Company</a></div>
+      <div class="nav__item"><a class="nav__link" href="#wallet">Your wallet</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="/sky">Open the sky</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#data"><span>Solana’s long tail, redrawn every hour</span><span class="muted">Where the data comes from</span></a>
+        <h1 id="hero-h">Solana’s market, in flight</h1>
+        <p class="hero__lead">Every token is a light. They gather where their prices move together, drift apart where they don’t, and throw a spark with every trade. Watch the long tail breathe, turn and scatter, live.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="/sky">Open the sky<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#forms">Learn to read it</a></div>
+      </div>
+      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="7">
+        <div class="ly-piece shot-win">
+          <div class="shot-win__bar" aria-hidden="true"><span class="shot-win__dots"><i></i><i></i><i></i></span><span><b>Murmuration</b> · the sky</span><span class="sp"></span><span>live trades</span></div>
+          <img src="about/img/sky.webp" alt="Murmuration’s sky: Solana tokens as lights in a cloud of warm particles over a dusk ground, with the 14-day replay bar at the foot" width="1760" height="1100" fetchpriority="high" data-source="client" data-subject="the running app's sky">
+          <a class="shot-link" href="/sky" aria-label="Open the sky"><span class="shot-link__pill">Enter the sky <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="dive" aria-labelledby="dive-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="dive-h" class="span-5">The token view: fly into any light</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Choose a token and the camera glides to it. Its own price, folded back on itself, draws a glowing shape around it: loops if it has a rhythm, a tangle if it doesn’t. Beside it, its character: how closely it follows the crowd, whether it remembers where it was going, and who it flies with. The arrow keys carry you from one kindred token to the next.</p>
+          <a class="link" href="/sky#t=XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB">Fly into Tesla’s token</a>
+        </div>
+      </div>
+      <div class="ui app fill">
+        <div class="app__pane app__pane--list" aria-hidden="true">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="In view" data-work="In view" data-done="In view">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Murmuration <i>/</i> <b>Flock</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Token</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5"/></svg>All</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 10c2-3 4-3 5.5 0s3.5 3 5.5 0"/></svg>Tide<em>16</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 13.5V6M5 9l3-3 3 3"/></svg>New<em>15</em></span>
+                <span class="ui-win__label">Views</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Core</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Rim</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Token</span><span>Follows the crowd</span><span>Group</span><span>Memory</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">TS</span><span class="ui-win__who">TSLAx</span><span class="ui-win__sub">Tesla xStock · 0.45</span><span class="ui-win__st is-you" data-st>Tide +</span><span class="ui-win__age">0.54</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">TS</span><span class="ui-win__who">TSLA</span><span class="ui-win__sub">Tesla · 0.53</span><span class="ui-win__st" data-st>Tide +</span><span class="ui-win__age">0.58</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">SP</span><span class="ui-win__who">SPCXx</span><span class="ui-win__sub">SpaceX xStock · 0.63</span><span class="ui-win__st" data-st>Tide +</span><span class="ui-win__age">0.59</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">SP</span><span class="ui-win__who">SPY</span><span class="ui-win__sub">S&amp;P 500 ETF · 0.16</span><span class="ui-win__st" data-st>Tide +</span><span class="ui-win__age">0.40</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">NV</span><span class="ui-win__who">NVDAx</span><span class="ui-win__sub">NVIDIA xStock · 0.69</span><span class="ui-win__st" data-st>Tide +</span><span class="ui-win__age">0.53</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">XB</span><span class="ui-win__who">xBTC</span><span class="ui-win__sub">OKX Wrapped BTC · 0.87</span><span class="ui-win__st" data-st>Tide −</span><span class="ui-win__age">0.50</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">SO</span><span class="ui-win__who">SOL</span><span class="ui-win__sub">Wrapped SOL · 0.95</span><span class="ui-win__st is-done" data-st>Core</span><span class="ui-win__age">0.51</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">JL</span><span class="ui-win__who">JLP</span><span class="ui-win__sub">Jupiter Perps LP · 0.88</span><span class="ui-win__st is-done" data-st>Core</span><span class="ui-win__age">0.47</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">BO</span><span class="ui-win__who">BOME</span><span class="ui-win__sub">Book of Meme · 0.81</span><span class="ui-win__st is-done" data-st>Core</span><span class="ui-win__age">0.53</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">FI</span><span class="ui-win__who">FIGHT</span><span class="ui-win__sub">Fight · 0.08</span><span class="ui-win__st is-done" data-st>Rim</span><span class="ui-win__age">0.69</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">ZE</span><span class="ui-win__who">ZEUS</span><span class="ui-win__sub">ZEUS · 0.09</span><span class="ui-win__st is-done" data-st>Rim</span><span class="ui-win__age">0.21</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">AN</span><span class="ui-win__who">ANTFUN</span><span class="ui-win__sub">AntFun · 0.02</span><span class="ui-win__st is-done" data-st>Rim</span><span class="ui-win__age">0.45</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <img src="about/img/dive-tslax.webp" alt="TSLAx opened in the sky: its glowing shape beside a panel of its price, character and holders" width="1500" height="956" loading="lazy" data-source="client" data-subject="the running app's token dive">
+          <a class="shot-link" href="/sky#t=XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB" aria-label="Fly into Tesla’s token in the sky"><span class="shot-link__pill">Fly into TSLAx <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section statement bg-mist" id="market" data-moment="word-highlight" aria-label="One bet">
+    <div class="wrap">
+      <p class="t-label">What the flock says first</p>
+      <p class="mo-wh__text">Many names, one heartbeat. A third of everything the long tail does, it does together: own ten of these tokens and you may be holding <strong>one bet</strong>, ten times.</p>
+    </div>
+  </section>
+
+  <section class="section g2" id="forms" aria-labelledby="forms-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head section-head--split">
+          <h2 id="forms-h">The flock’s structure. <span class="muted">Four ways the prices arrange themselves.</span></h2>
+          <a class="btn btn--secondary" href="/sky?panel=about">See the structure in the sky</a>
+        </div>
+        <div class="grid">
+          <article class="card card--row concept m-nolift span-6">
+            <h3>One bet</h3>
+            <p class="concept__line">Many names, one heartbeat.</p>
+            <p><span class="concept__poem">From far away a murmuration looks like one creature.</span> <button class="concept__more" type="button" data-concept="one-bet" aria-label="More about One bet: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="panel panel--flush"><img class="frame__img" src="explainers/one-bet.jpg" alt="A still from the animation of one bet" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </article>
+          <article class="card card--row concept m-nolift span-6">
+            <h3>Hidden tides</h3>
+            <p class="concept__line">Under the big wave, a smaller sea that pulls two ways.</p>
+            <p><span class="concept__poem">Take away the great tide that lifts every boat and a quieter current is left.</span> <button class="concept__more" type="button" data-concept="tides" aria-label="More about Hidden tides: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="panel panel--flush"><img class="frame__img" src="explainers/tides.jpg" alt="A still from the animation of hidden tides" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+          <article class="card card--row concept m-nolift span-6">
+            <h3>Where each token flies</h3>
+            <p class="concept__line">Kindred birds fly close.</p>
+            <p><span class="concept__poem">Every token&#x27;s place in the sky is earned. Tokens that move alike settle near each other.</span> <button class="concept__more" type="button" data-concept="sky-layout" aria-label="More about Where each token flies: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="panel panel--flush"><img class="frame__img" src="explainers/sky-layout.jpg" alt="A still from the animation of where each token flies" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </article>
+          <article class="card card--row concept m-nolift span-6">
+            <h3>The skeleton</h3>
+            <p class="concept__line">The fewest threads that hold the whole flock together.</p>
+            <p><span class="concept__poem">Imagine stringing the flock together with gold thread, always choosing the shortest thread between two tokens that move alike, and never closing a loop.</span> <button class="concept__more" type="button" data-concept="skeleton" aria-label="More about The skeleton: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="panel panel--flush"><img class="frame__img" src="explainers/skeleton.jpg" alt="A still from the animation of the skeleton" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="moves" aria-labelledby="moves-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head section-head--split">
+          <h2 id="moves-h">The flock’s motion. <span class="muted">Its rhythm, its leaders and two weeks of turns.</span></h2>
+          <a class="btn btn--secondary" href="/sky?wind=1">Watch who turns first</a>
+        </div>
+        <div class="grid">
+          <article class="card card--row concept m-nolift span-6">
+            <h3>The beat</h3>
+            <p class="concept__line">When the lights blink in time, the whole sky breathes.</p>
+            <p><span class="concept__poem">Every token has a slow swell, a rise and fall over a day or two, like breath. Each light pulses on its own breath.</span> <button class="concept__more" type="button" data-concept="beat" aria-label="More about The beat: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="panel panel--flush"><img class="frame__img" src="explainers/beat.jpg" alt="A still from the animation of the beat" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </article>
+          <article class="card card--row concept m-nolift span-6">
+            <h3>The replay</h3>
+            <p class="concept__line">Two weeks of flight, folded into a minute.</p>
+            <p><span class="concept__poem">Press play and the flock re-forms itself every six hours, as alliances form and dissolve.</span> <button class="concept__more" type="button" data-concept="replay" aria-label="More about The replay: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="panel panel--flush"><img class="frame__img" src="explainers/replay.jpg" alt="A still from the animation of the replay" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+          <article class="card card--row concept m-nolift span-6">
+            <h3>Who turns first</h3>
+            <p class="concept__line">In every flock, someone turns first.</p>
+            <p><span class="concept__poem">Watch a murmuration closely and the turn starts somewhere: a few birds bank, and the wave rolls through the rest. Markets turn the same way.</span> <button class="concept__more" type="button" data-concept="first-wing" aria-label="More about Who turns first: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="panel panel--flush"><img class="frame__img" src="explainers/first-wing.jpg" alt="A still from the animation of who turns first" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </article>
+          <article class="card card--row concept m-nolift span-6">
+            <h3>Counterpoint</h3>
+            <p class="concept__line">Two voices that agree in one tempo and argue in another.</p>
+            <p><span class="concept__poem">Two tokens can look like strangers and still be dancing: together on the long, slow swells, apart on the quick daily steps.</span> <button class="concept__more" type="button" data-concept="counterpoint" aria-label="More about Counterpoint: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="panel panel--flush"><img class="frame__img" src="explainers/counterpoint.jpg" alt="A still from the animation of counterpoint" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="people" aria-labelledby="people-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head section-head--split">
+          <h2 id="people-h">Each token’s company and character. <span class="muted">Who trades it, who holds it, how it flies.</span></h2>
+          <a class="btn btn--secondary" href="/sky?gravity=1">Open the gravity wells</a>
+        </div>
+        <div class="grid">
+          <div class="concept concept--open span-6 stack-3">
+            <h3>Currents</h3>
+            <p class="concept__line">Some ties are made of people, not prices.</p>
+            <p><span class="concept__poem">Two tokens can wander through the sky in completely different directions and still be bound together, because the same people trade both.</span> <button class="concept__more" type="button" data-concept="currents" aria-label="More about Currents: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="frame concept__frame"><img class="frame__img" src="explainers/currents.jpg" alt="A still from the animation of currents" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </div>
+          <div class="concept concept--open span-6 stack-3">
+            <h3>Gravity wells</h3>
+            <p class="concept__line">Where a few hands hold the weight, space bends.</p>
+            <p><span class="concept__poem">Some tokens are held lightly by many hands. Others sit in deep wells, their supply gathered into a few heavy pockets that bend everything around them.</span> <button class="concept__more" type="button" data-concept="gravity" aria-label="More about Gravity wells: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="frame concept__frame"><img class="frame__img" src="explainers/gravity.jpg" alt="A still from the animation of gravity wells" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+          <div class="concept concept--open span-6 stack-3">
+            <h3>A token&#x27;s shape</h3>
+            <p class="concept__line">A wiggle in time, unfolded, becomes a shape in space.</p>
+            <p><span class="concept__poem">Fly to any token and a glowing curve draws itself around it. It is the token&#x27;s own price, folded back onto itself until its rhythm becomes visible.</span> <button class="concept__more" type="button" data-concept="shape" aria-label="More about A token&#x27;s shape: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="frame concept__frame"><img class="frame__img" src="explainers/shape.jpg" alt="A still from the animation of a token&#x27;s shape" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </div>
+          <div class="concept concept--open span-6 stack-3">
+            <h3>Memory</h3>
+            <p class="concept__line">Some prices remember where they were going.</p>
+            <p><span class="concept__poem">Some tokens are stubborn: once they start moving, they keep going. Others are contrarian, always half-reversing their last step. And some forget everything the moment it happens.</span> <button class="concept__more" type="button" data-concept="memory" aria-label="More about Memory: what it reveals and the mathematics"><svg class="concept__i" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 8v4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="5.6" r="0.9" fill="currentColor"/></svg><span>More</span></button></p>
+            <div class="frame concept__frame"><img class="frame__img" src="explainers/memory.jpg" alt="A still from the animation of memory" loading="lazy" width="960" height="540" data-source="client" data-subject="the project's own explainer animation"></div>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="wallet" data-moment="iris-opens" data-moment-opts='{"from": "base"}' aria-labelledby="wallet-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5 stack-5">
+          <h2 id="wallet-h">Your wallet in the flock</h2>
+          <p class="t-lead">Connect a Solana wallet and your tokens light up among the others. You’ll see how much of your wallet is really one bet, and whether what you hold tends to turn early or late.</p>
+          <p class="t-lead">Murmuration only reads public balances. It never asks you to sign. Or paste any address instead.</p>
+          <div class="btn-row"><a class="btn btn--primary" href="/sky?connect=1">Connect your wallet</a><button class="link concept__more" type="button" data-concept="wallet">How it’s worked out</button></div>
+        </div>
+        <div class="frame frame--photo frame--fill span-6 start-7">
+          <img class="frame__img" src="about/img/wallet.jpg" alt="The wallet panel of the app beside the flock" loading="lazy" data-source="client" data-subject="the app's wallet panel">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="data" aria-labelledby="data-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="data-h" class="span-5">The data: real trades, redrawn every hour</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Everything you see comes from the chain. Every hour a Rust server gathers Solana’s busiest, newest and longest-lived pools, two weeks of prices, the last few hundred trades in each, and who holds what. Between redraws, live trades stream in as they happen.</p>
+          <p>On-chain data provided by <a class="link" href="https://www.geckoterminal.com" rel="noopener">GeckoTerminal</a>. Powered by <a class="link" href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>.</p>
+        </div>
+      </div>
+      <div class="frame dg-frame fill">
+        <div class="dg" data-diagram><script type="application/json">{"layout": "fanin", "alt": "Pools, two weeks of prices, recent trades, holders and live trades flow into the Rust server, which redraws the sky every hour.", "sources": [{"label": "Pools", "sub": "busiest, newest, oldest"}, {"label": "Prices", "sub": "14 days, hourly"}, {"label": "Trades", "sub": "who traded what"}, {"label": "Holders", "sub": "who holds what"}], "target": {"label": "Rust server", "icon": "rust"}, "then": {"label": "The sky", "icon": "threejs", "meta": "hourly"}}</script></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-band bg-bleed" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions</h2>
+          <p class="muted">About the data, the maths and your wallet.</p>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Does connecting a Solana wallet sign anything?</h3><p>No. Murmuration reads public balances only. You can also paste any address.</p></div>
+          <div class="faq__item"><h3>Is every pattern in the sky real?</h3><p>Each one is tested against what chance would produce, and the sky says so when a pattern doesn’t clear that bar. Counterpoint’s duets, this fortnight, don’t.</p></div>
+          <div class="faq__item"><h3>How fresh is it?</h3><p>Redrawn every hour; holders every six. Trades in between arrive live as sparks: buys rise warm, sells fall cool.</p></div>
+          <div class="faq__item"><h3>Can it tell me what to buy?</h3><p>No. It shows how prices, traders and holders moved together, not where any token goes next. “Turns first” describes timing alone.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">The sky: Solana’s long tail, flying right now</h2><p class="t-lead">Free in the browser. Nothing to install, nothing to sign.</p></div>
+        <a class="btn btn--primary" href="/sky">Open the sky<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Murmuration</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="footer__mark" href="#top"><span class="mark mark--initial" aria-hidden="true">M</span>Murmuration</a>
+          <p class="footer__lede">The Solana market, drawn as a murmuration.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>The sky</h3><ul><li><a href="#forms">How it forms</a></li><li><a href="#moves">How it moves</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Up close</h3><ul><li><a href="#people">Company and character</a></li><li><a href="#dive">Fly into a token</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>You</h3><ul><li><a href="#wallet">Your wallet</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Data</h3><ul><li><a href="#data">Where it comes from</a></li><li><a href="#faq">Questions</a></li><li><a href="https://github.com/metavert-io/murmuration" rel="noopener">Source code</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Metavert LLC · <a href="https://metavert.io/terms-of-service" rel="noopener">Terms of Service</a> · <a href="https://metavert.io/privacy-policy" rel="noopener">Privacy Policy</a> · <a href="https://github.com/metavert-io/murmuration" rel="noopener">Source on GitHub</a></span>
+        <div class="socials"></div>
+        <span>On-chain data provided by <a href="https://www.geckoterminal.com" rel="noopener">GeckoTerminal</a> · Powered by <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a> · Product names and logos are trademarks of their owners</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="/sky">Open the sky</a>
+</nav>
+
+<script type="module" src="about/assets/system.js"></script>
+<script type="module" src="about/assets/motion/motion.js"></script>
+<script type="module" src="about/assets/layout/layout.js"></script>
+<script type="module" src="about/assets/diagrams/mount.js"></script>
+<script type="module" src="about/concepts.js"></script>
+</body>
+</html>

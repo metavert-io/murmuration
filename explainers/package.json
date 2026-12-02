@@ -1,0 +1,12 @@
+{
+  "name": "murmuration-explainers",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic canvas renderer for the explainer videos; see render.mjs",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.56.1"
+  }
+}

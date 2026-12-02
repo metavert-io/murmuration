@@ -1,0 +1,24 @@
+# build output
+server/target/
+web/node_modules/
+web/dist/
+
+# secrets and local config
+.env
+.env.*
+!.env.example
+
+# tooling
+.taste-skill/
+.agents/
+.claude/
+.DS_Store
+
+# explainer video renderer
+explainers/node_modules/
+explainers/.stills/
+
+# deploy specifics (local only)
+fly.toml
+deploy.env
+CLAUDE.local.md

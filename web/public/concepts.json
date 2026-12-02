@@ -1,0 +1,180 @@
+{
+  "concepts": [
+    {
+      "id": "skywriting",
+      "title": "Skywriting",
+      "line": "The flock writes its own ticker.",
+      "poem": "Every so often, the token that moved most in the last hour sends its starlings out across the dusk. They gather into its name and its move, hold for a few breaths, and fray back home. When someone makes a very large trade, the flock writes that too.",
+      "reveals": "What is moving right now, without a list to read: the biggest one-hour movers, taken in turn, and the trades large enough to matter. In the replay it writes what was moving at the hour under the playhead.",
+      "analysis": "Each token's price change over the hour under the playhead is ranked; the top movers take turns writing. Live trades of $25,000 or more trigger a short write of their own. The letters are made from the token's own starlings, and busier tokens write with more birds.",
+      "math": "A move is the change between the token's hourly close and the close an hour before. The eight largest absolute moves of at least 0.2% form the rotation. The word is drawn on a hidden canvas and sampled into points; each starling is given one point and flies out and back with its own small delay, so the letters assemble and dissolve like a flock turning.",
+      "video": null,
+      "poster": null
+    },
+    {
+      "id": "one-bet",
+      "title": "One bet",
+      "line": "Many names, one heartbeat.",
+      "poem": "From far away a murmuration looks like one creature. The market is the same: token after token, each with its own name and story, and most of the time they rise and fall as one body. Tokens that feel that pull most strongly fly at the heart of the flock. The ones that barely feel it drift at the edges.",
+      "reveals": "How much of the long tail is really one bet. When most tokens move with SOL and with each other, owning ten of them is not ten bets; it is one bet held ten times. Today about a third of all hourly movement across the flock comes from this single shared pattern, the market mode. Each token's closeness to the core is its correlation with that mode, its beta.",
+      "analysis": "Hourly returns for every token over two weeks are compared pair by pair. The strongest shared pattern in that table is the market mode. Random matrix theory says how strong a pattern pure noise could make, so the noise ceiling tells real structure from coincidence.",
+      "math": "Every pair of tokens gets a correlation, a number from -1 to 1, built from two weeks of hourly returns for every token that has them. Those correlations form a square table, the correlation matrix. Its eigenvectors are the independent patterns hiding in the table, and each eigenvalue says how much of the market's movement that pattern carries.\n\nIf every token moved at random, the eigenvalues would still spread out, but only so far. The Marchenko–Pastur law gives the exact ceiling for a table this size: about 2.3 here. Anything above it is structure that chance can't make. The largest eigenvalue sits near 28, a dozen times the ceiling. That is the market mode, and it alone carries about a third of all the movement.\n\nA token's beta is its correlation with that mode. Near 1, it moves with the herd; near 0, it keeps its own counsel.",
+      "video": "/explainers/one-bet.mp4",
+      "poster": "/explainers/one-bet.jpg"
+    },
+    {
+      "id": "tides",
+      "title": "Hidden tides",
+      "line": "Under the big wave, a smaller sea that pulls two ways.",
+      "poem": "Take away the great tide that lifts every boat and a quieter current is left. One group of tokens rises while another falls, as if the water ran out of one harbour and into another. No one labelled these groups. The prices sorted themselves.",
+      "reveals": "Groups that move together for reasons a category label doesn't capture, and the groups they move against. This fortnight the clearest tide gathers tokenized stocks (Tesla, the S&P 500, SpaceX tokens) on one shore, and pushes a set of bitcoin wrappers and memecoins the other way. That is a real rotation: money leaning towards traditional assets and away from crypto-native ones, and back.",
+      "analysis": "After the market mode, the next eigenvectors of the correlation matrix are examined. Only those that rise above the noise ceiling count as tides. Each token joins the tide that pulls on it hardest, on the side it leans: aqua or copper in the sky.",
+      "math": "An eigenvector gives every token a loading, positive or negative. When the market mode is removed, the next eigenvector describes the strongest pattern left over. Tokens with positive loadings rise together while those with negative loadings fall, and the other way round.\n\nA pattern counts as a tide only when its eigenvalue clears the Marchenko–Pastur ceiling, so a tide is not a quirk of noise. A token belongs to the tide whose eigenvalue times the square of its loading is largest, provided that pull explains a meaningful share of its movement. Many tokens belong to no tide at all, which is a finding too.",
+      "video": "/explainers/tides.mp4",
+      "poster": "/explainers/tides.jpg"
+    },
+    {
+      "id": "sky-layout",
+      "title": "Where each token flies",
+      "line": "Kindred birds fly close.",
+      "poem": "Every token's place in the sky is earned. Tokens that move alike settle near each other. The ones that follow the crowd gather at the warm centre; the independent ones wander out to the edge. Nobody placed them by hand: their price histories did.",
+      "reveals": "Kinship you can see at a glance. Neighbours are tokens whose moves agree once the shared market move is taken out, so closeness means a genuine family resemblance, not just 'everything went up today'. Distance from the centre shows how much a token is just the market in disguise.",
+      "analysis": "The market mode is removed and the remaining correlations become distances: alike means near. Multidimensional scaling finds 3D positions that honour those distances as closely as possible. Then the radius is set by how little the token follows the market.",
+      "math": "Two tokens with leftover correlation ρ are given the distance √(2(1−ρ)): zero when they move identically, larger as they disagree. Classical multidimensional scaling turns that table of distances back into coordinates, the way you could rebuild a map from a table of distances between cities. The three strongest directions become the sky's three axes.\n\nThe direction from the centre comes from those coordinates. The distance from the centre comes from beta: a token that follows the market closely is pulled towards the core.",
+      "video": "/explainers/sky-layout.mp4",
+      "poster": "/explainers/sky-layout.jpg"
+    },
+    {
+      "id": "skeleton",
+      "title": "The skeleton",
+      "line": "The fewest threads that hold the whole flock together.",
+      "poem": "Imagine stringing the flock together with gold thread, always choosing the shortest thread between two tokens that move alike, and never closing a loop. What's left is a skeleton: the market's spine, from which every token hangs.",
+      "reveals": "Which tokens sit at the market's hubs and which hang at the ends of branches. Hubs (SOL and its staked versions at the centre) are the paths through which moves spread. Branches show families: tokens that are each other's closest relative.",
+      "analysis": "All correlations become distances. The minimum spanning tree keeps the shortest links that join every token without a single loop. With N tokens that is exactly N − 1 threads.",
+      "math": "Kruskal's algorithm sorts every possible link from shortest to longest, where short means the prices move alike. It walks down the list adding each link unless it would close a loop. When every token is connected, it stops.\n\nThe result, the minimum spanning tree, is a classic picture in econophysics, first drawn for the stock market in the 1990s. It throws away almost all the links, but keeps the backbone: the path of strongest resemblance from any token to any other.",
+      "video": "/explainers/skeleton.mp4",
+      "poster": "/explainers/skeleton.jpg"
+    },
+    {
+      "id": "currents",
+      "title": "Currents",
+      "line": "Some ties are made of people, not prices.",
+      "poem": "Two tokens can wander through the sky in completely different directions and still be bound together, because the same people trade both. These are the currents: blue arcs that bow wider the less the two prices agree. They are the hidden traffic of attention.",
+      "reveals": "Overlapping audiences. A current says the same wallets are active in both tokens: shared communities, traders rotating between narratives, or one strategy spread across several assets. The most interesting currents join tokens whose prices barely correlate: connected by people, not by price.",
+      "analysis": "The last 300 trades of every pool are collected with the wallet that signed each one. Tokens are linked when at least three wallets traded both. Wallets that trade across a large share of the flock (routers, bots, market makers) are set aside.",
+      "math": "Picture two rows: wallets on one side, tokens on the other, with a thread for every trade. Fold that picture over and two tokens become linked whenever a wallet touches both. The strength of the link is the Jaccard index: shared wallets divided by all the distinct wallets of the two.\n\nA wallet that touches a large share of the flock would link everything to everything and say nothing, so it is counted as a machine and removed. A current's 'surprise' ranks strong wallet overlap against weak price correlation: the ties that prices alone would never reveal.",
+      "video": "/explainers/currents.mp4",
+      "poster": "/explainers/currents.jpg"
+    },
+    {
+      "id": "beat",
+      "title": "The beat",
+      "line": "When the lights blink in time, the whole sky breathes.",
+      "poem": "Every token has a slow swell, a rise and fall over a day or two, like breath. Each light pulses on its own breath. When the tokens breathe in step, the sky blinks in unison; when they scatter, it shimmers. The line along the bottom is that breathing, over two weeks.",
+      "reveals": "Moments when the whole market moved together: a macro shock, a SOL move, a risk-on rush. And calm stretches when tokens went their own way. High synchrony is when diversification quietly stops working.",
+      "analysis": "Each token's price is smoothed to its 5-to-49-hour swell, the Hilbert transform turns that swell into a phase (where it is in its cycle), and the Kuramoto order parameter measures how aligned all the phases are.",
+      "math": "A swell can be pictured as a point running around a circle: the top of the wave at twelve o'clock, the trough at six. The Hilbert transform computes that position, the phase, for any wavy signal at every moment.\n\nPut every token's point on one circle. If they are scattered, their average lands near the centre. If they bunch together, the average moves out towards the rim. The length of that average is the Kuramoto order parameter R: 0 for chaos, 1 for perfect unison. For about ninety randomly placed points R would be around 0.09. The flock often sits near 0.5 and peaks near 0.8.",
+      "video": "/explainers/beat.mp4",
+      "poster": "/explainers/beat.jpg"
+    },
+    {
+      "id": "replay",
+      "title": "The replay",
+      "line": "Two weeks of flight, folded into a minute.",
+      "poem": "Press play and the flock re-forms itself every six hours, as alliances form and dissolve. New tokens arrive in the hour their first trade happened and find their place among the others. Nothing jumps; the sky turns like a flock turning.",
+      "reveals": "How relationships change. A pair that was inseparable last week may drift apart; a new token may slip into a family within hours of launch. Watching the shape change is watching the market's structure change.",
+      "analysis": "The layout is rebuilt for every rolling 72-hour window, stepping six hours at a time. Each new frame is rotated to best match the last, so the motion is real change, not an artefact of the maths.",
+      "math": "Multidimensional scaling recovers distances, but not orientation: the same arrangement could come out mirrored or turned. Left alone, the sky would spin at random between frames. Orthogonal Procrustes analysis finds the single rotation that best lines up each new frame with the previous one, using every token they share, and applies it. Whatever movement is left is genuine.",
+      "video": "/explainers/replay.mp4",
+      "poster": "/explainers/replay.jpg"
+    },
+    {
+      "id": "shape",
+      "title": "A token's shape",
+      "line": "A wiggle in time, unfolded, becomes a shape in space.",
+      "poem": "Fly to any token and a glowing curve draws itself around it. It is the token's own price, folded back onto itself until its rhythm becomes visible. A token with a pulse draws loops. A token pushed around by noise draws a tangle.",
+      "reveals": "Whether a token's recent trading has rhythm, such as recurring intraday cycles or regular buying and selling waves, or is closer to a coin toss. Loops suggest structure that repeats; a tight knot suggests it doesn't.",
+      "analysis": "The five-minute price swell over two days is plotted against itself a little earlier and twice that earlier: a delay embedding. The delay is chosen where the price stops telling you much about its own recent past.",
+      "math": "Takens' theorem, from the study of chaos, says you can rebuild the shape of a hidden system from a single measurement by plotting it against delayed copies of itself. Point by point, the swell now, the swell τ steps ago and the swell 2τ steps ago become x, y and z.\n\nThe delay τ is where the average mutual information between the series and its delayed copy first dips: far enough that each axis adds something new, close enough to stay related. A rhythmic signal traces closed loops; noise fills a ball.",
+      "video": "/explainers/shape.mp4",
+      "poster": "/explainers/shape.jpg"
+    },
+    {
+      "id": "first-wing",
+      "title": "Who turns first",
+      "line": "In every flock, someone turns first.",
+      "poem": "Watch a murmuration closely and the turn starts somewhere: a few birds bank, and the wave rolls through the rest. Markets turn the same way. Tilt the sky and the tokens that move first rise to the top; the ones that echo them sink. Streams of light run from each leader to its followers.",
+      "reveals": "The order in which moves travel through the market. Some tokens consistently move minutes ahead of others, often deep, liquid ones, but sometimes small 'updrafts' that move early for their size. Part of the market is a clean cascade from leaders to followers; the rest circulates in loops that no ranking explains. Ahead of is not the same as causing: this is timing, not a reason.",
+      "analysis": "Five-minute returns over the last 48 hours: does token A's move show up in token B 5 to 30 minutes later more than the reverse? Each pair is tested against time-shuffled copies of itself, with false discoveries controlled. The surviving leads are split into one overall ranking plus circulation.",
+      "math": "For each pair, the lead compares how well A now predicts B a few minutes later with how well B now predicts A, across lags from 5 to 30 minutes. Moving together at the same moment cancels out exactly, so only genuine leads remain.\n\nTo be believed, a lead has to beat 40 copies of the same pair with one series slid in time, which keeps each token's own rhythm but breaks any timing between them. Across thousands of pairs, the Benjamini–Hochberg procedure keeps the expected share of false leads under 5%.\n\nThe surviving arrows form a flow on a network. The Hodge decomposition splits any such flow into two parts that don't overlap: a gradient, like water running downhill, which gives every token a height from first mover to echo; and a circulation, like eddies, which goes round in loops. The cascade share is the fraction of the flow's energy that runs downhill.",
+      "video": "/explainers/first-wing.mp4",
+      "poster": "/explainers/first-wing.jpg"
+    },
+    {
+      "id": "gravity",
+      "title": "Gravity wells",
+      "line": "Where a few hands hold the weight, space bends.",
+      "poem": "Some tokens are held lightly by many hands. Others sit in deep wells, their supply gathered into a few heavy pockets that bend everything around them. Turn on gravity and the starlings of tightly held tokens fall inward; halos show the depth of each well and whether it is gathering holders or losing them. Silver threads join tokens where the same few wallets have won big.",
+      "reveals": "Concentration risk and who's winning. A deep well means a small number of addresses hold most of the supply, so a few decisions can move the price. A growing holder count means a token is spreading; a shrinking one, that it is being consolidated. Apex wallets, ranked among the top earners on several tokens at once, show where sophisticated money has been circulating.",
+      "analysis": "For each token: the share of supply held by its top 10 and top 40 addresses, its holder count over 30 days, and its 50 most profitable wallets by realized profit, refreshed every six hours. A permutation test checks whether concentration goes with following the market.",
+      "math": "A well's depth is the share of supply held by the ten largest addresses, as recorded on-chain. These include liquidity pools, exchanges and lockers, so a deep well means few places hold the supply, not necessarily few people.\n\nHolder growth compares today's holder count with seven and thirty days ago. An apex wallet appears in the top 50 by realized profit on at least three tokens; wallets that win across a tenth of the flock or more are treated as infrastructure: market makers and routers. Wrapped SOL is left out, because its token accounts open and close with every swap.\n\nTo ask whether concentration relates to market-following, the two are ranked and correlated (Spearman's ρ), then the ranking of one is shuffled 2,000 times to see how often chance does as well. The finding is shown only when chance rarely does.",
+      "video": "/explainers/gravity.mp4",
+      "poster": "/explainers/gravity.jpg"
+    },
+    {
+      "id": "counterpoint",
+      "title": "Counterpoint",
+      "line": "Two voices that agree in one tempo and argue in another.",
+      "poem": "Two tokens can look like strangers and still be dancing: together on the long, slow swells, apart on the quick daily steps. The two movements cancel, so a single measure of similarity sees nothing. Counterpoint listens tempo by tempo and lets you hear the duet: two voices rising together, then pulling apart.",
+      "reveals": "Relationships that depend on time horizon. A pair might share a multi-day trend yet trade against each other intraday, which matters for anyone hedging or rotating at a particular tempo. It also shows how easily one summary number can hide two opposite stories. This fortnight's duets are compared with what chance produces, and the panel says plainly when they don't beat it.",
+      "analysis": "With the market mode removed, each token's hourly returns are split into fast (2–6 h), medium (6–24 h) and slow (over 24 h) tempos. A duet looks unrelated overall but agrees strongly in one tempo and opposes in another, in both weeks separately. The same test runs on time-shifted copies to count what chance produces.",
+      "math": "Any signal can be written as a sum of waves (the Fourier transform), so each token's returns can be split into three bands like light through a prism. The bands are independent of each other, so a pair's overall covariance is exactly the sum of its covariances in the three bands (Parseval's theorem). A strong positive band and a strong negative band can add to nearly zero.\n\nA duet needs a correlation under 0.15 overall, at least +0.25 in one band and −0.25 or lower in another, real energy in both bands, and the same signs in each week of the fortnight. Then each token's series is rotated in time by its own random amount 20 times, keeping its rhythms but breaking any timing between tokens, and the same filters are run again. If real duets don't outnumber those, they are curiosities, and Counterpoint says so.",
+      "video": "/explainers/counterpoint.mp4",
+      "poster": "/explainers/counterpoint.jpg"
+    },
+    {
+      "id": "memory",
+      "title": "Memory",
+      "line": "Some prices remember where they were going.",
+      "poem": "Some tokens are stubborn: once they start moving, they keep going. Others are contrarian, always half-reversing their last step. And some forget everything the moment it happens. Each token's memory is one number.",
+      "reveals": "Whether a token tends to trend or to snap back. Trending tokens (memory above 0.5) reward patience with a move; mean-reverting ones (below 0.5) punish chasing. Near 0.5, the past says little about the next step.",
+      "analysis": "Detrended fluctuation analysis measures how a token's cumulative wandering grows as you zoom out in time. That growth rate is its Hurst exponent.",
+      "math": "Add up a token's hourly returns to get its path, cut the path into windows of a given size, fit a straight line in each, and measure the leftover wobble. Repeat for bigger windows. For a pure coin toss the wobble grows with the square root of the window size, an exponent of 0.5.\n\nWhen moves tend to continue, the wobble grows faster (exponent above 0.5); when they tend to reverse, slower (below 0.5). The slope on a log-log plot is the Hurst exponent. A related measure, permutation entropy, counts how often the order of consecutive prices repeats: 1 means no pattern at all.",
+      "video": "/explainers/memory.mp4",
+      "poster": "/explainers/memory.jpg"
+    },
+    {
+      "id": "sparks",
+      "title": "Sparks",
+      "line": "Every trade, a spark.",
+      "poem": "Each trade on a token's busiest pool throws a spark from its light: warm ones rise on buys, cool ones fall on sells. The bigger the trade, the brighter the spark. Watch long enough and you can see where attention is landing right now.",
+      "reveals": "Live activity: which tokens are being bought or sold this minute, and how hard. A token throwing mostly warm sparks is seeing net buying in its main pool.",
+      "analysis": "CoinGecko's live trade stream covers the 40 busiest pools in the sky. Each trade arrives within seconds with its size and side.",
+      "math": "Spark size follows the logarithm of the trade's dollar value, so a $10 trade and a $100,000 trade are both visible without either drowning the other. Direction follows the side relative to the token: a buy throws warm and up, a sell cool and down.",
+      "video": null,
+      "poster": null
+    },
+    {
+      "id": "sound",
+      "title": "Sound",
+      "line": "The flock, heard.",
+      "poem": "Turn on sound and every live trade plucks a note. Buys ring an octave above sells; bigger trades ring louder; each hidden tide has its own notes in the scale. Underneath, a low drone opens as the flock comes into step and closes as it scatters.",
+      "reveals": "The market's mood without looking: a busy chorus when trading picks up, a widening drone when everything moves together.",
+      "analysis": "A pentatonic scale, so any notes sound well together. Pitch comes from the token's tide and the trade's side; loudness from the logarithm of trade size; the drone's brightness follows synchrony.",
+      "math": "The drone's filter cutoff rises with the square of the Kuramoto order parameter, so the sound opens slowly at first and quickly once the flock locks into step. Notes are capped at about a dozen a second, so one busy pool can't drown the others.",
+      "video": null,
+      "poster": null
+    },
+    {
+      "id": "wallet",
+      "title": "Your wallet",
+      "line": "Find yourself in the flock.",
+      "poem": "Connect a Solana wallet, or paste any address, and the tokens you hold light up among the others. You'll see how much of your wallet is really one bet, and whether your holdings tend to turn early or late.",
+      "reveals": "Your hidden concentration. Five different tokens can still be one bet if they all sit near the core. Your wallet's value-weighted beta says how much of it moves with the market; its timing says whether you hold first movers or echoes.",
+      "analysis": "Balances are read from Solana directly: SOL and every SPL and Token-2022 account. Nothing is signed and nothing is stored. Holdings are matched to tokens in the sky and weighted by their dollar value.",
+      "math": "Value-weighted beta is the sum of each holding's dollar value times its beta, divided by the total value of holdings that have a beta. Timing is the same average over each token's rank from first mover (0%) to last echo (100%) over the last 48 hours.",
+      "video": null,
+      "poster": null
+    }
+  ]
+}

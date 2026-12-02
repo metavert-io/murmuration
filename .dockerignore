@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+server/target
+web/node_modules
+web/dist
+explainers/node_modules
+explainers/.stills
+.taste-skill
+.agents
+.claude
+docs
+*.local.*
