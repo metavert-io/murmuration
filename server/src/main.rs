@@ -581,7 +581,9 @@ struct ResolveQ {
     mints: String,
 }
 
-/// The deepest pool the brain knows (or can find) for each of up to 12 mints.
+/// The busiest believable pool the brain knows (or can find) for each of up to
+/// 12 mints. The brain ranks by 24 h volume and skips implausible reserves;
+/// mints with no believable pool are left out.
 async fn resolve(
     State(st): State<S>,
     axum::extract::Query(q): axum::extract::Query<ResolveQ>,
@@ -605,11 +607,13 @@ async fn resolve(
         .into_iter()
         .filter_map(|r| r.ok())
         .filter(|v| v["pool"].is_string())
-        // A pool claiming over $1B of reserves for a token the brain doesn't
-        // already track is almost always a broken or spoofed listing (spam
-        // airdrops sit in such pools); don't offer it.
-        .filter(|v| !v["tier"].is_null() || brain::f(&v["reserve_usd"]).map(|r| r <= 1.0e9).unwrap_or(true))
-        .map(|v| json!({ "mint": v["mint"], "pool": v["pool"], "dex": v["dex"], "reserve_usd": v["reserve_usd"], "tier": v["tier"] }))
+        .map(|v| {
+            json!({
+                "mint": v["mint"], "pool": v["pool"], "dex": v["dex"], "tier": v["tier"],
+                "symbol": v["symbol"], "name": v["name"], "image": v["image_url"],
+                "reserve_usd": v["reserve_usd"], "volume_h24_usd": v["volume_h24_usd"],
+            })
+        })
         .collect();
     Json(json!({ "found": found })).into_response()
 }

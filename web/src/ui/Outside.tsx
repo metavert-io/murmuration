@@ -6,7 +6,11 @@ interface Found {
   pool: string
   dex: string | null
   reserve_usd: number | null
+  volume_h24_usd: number | null
   tier: string | null
+  symbol: string | null
+  name: string | null
+  image: string | null
 }
 
 type Ask = 'asking' | 'asked' | 'failed'
@@ -73,7 +77,7 @@ export function Outside({ mints }: { mints: string[] }) {
       {state === 'error' && <p className="small muted">{message}</p>}
       {state === 'done' &&
         (found.length === 0 ? (
-          <p className="small muted">The brain found no trading pool for these tokens.</p>
+          <p className="small muted">The brain found no believable trading pool for these tokens.</p>
         ) : (
           <>
             <ul className="outside-list">
@@ -82,11 +86,19 @@ export function Outside({ mints }: { mints: string[] }) {
                 const watched = f.tier === 'hot' || f.tier === 'warm'
                 return (
                   <li key={f.mint}>
-                    <a href={`https://solscan.io/token/${f.mint}`} target="_blank" rel="noreferrer" className="mono">
-                      {short(f.mint)}
+                    <a
+                      href={`https://solscan.io/token/${f.mint}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="outside-token"
+                      title={f.name ?? f.mint}
+                    >
+                      {f.image && <img src={f.image} alt="" width={18} height={18} />}
+                      <span className={f.symbol ? 'kin-sym' : 'mono'}>{f.symbol ?? short(f.mint)}</span>
                     </a>
                     <span className="muted small">
                       {f.dex ?? 'pool'} · {fmtUsd(f.reserve_usd)} deep
+                      {f.volume_h24_usd != null && ` · ${fmtUsd(f.volume_h24_usd)} a day`}
                     </span>
                     {watched && !a ? (
                       <span className="small gold">already watched</span>

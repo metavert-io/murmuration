@@ -1139,3 +1139,11 @@ p {
   padding: 4px 10px;
   font-size: 12px;
 }
+.outside-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.outside-token img {
+  border-radius: 50%;
+}
