@@ -67,7 +67,7 @@ export function About({ sky }: { sky: Sky }) {
           </>
         )}
         <dt>Sparks</dt>
-        <dd>Live trades from CoinGecko's stream: warm sparks rise on buys, cool ones fall on sells.</dd>
+        <dd>Live trades from the brain's stream: warm sparks rise on buys, cool ones fall on sells.</dd>
         <dt>The shape</dt>
         <dd>
           Click a token to fly to it. Its curve is a Takens delay embedding of its own price swell: rhythm draws loops,
@@ -75,7 +75,7 @@ export function About({ sky }: { sky: Sky }) {
         </dd>
       </dl>
       <p className="small muted">
-        Data refreshes every hour. This sky was drawn {new Date(sky.generated_at * 1000).toLocaleString()}.
+        Data refreshes every quarter hour from matrioshka-brain. This sky was drawn {new Date(sky.generated_at * 1000).toLocaleString()}.
       </p>
       <p className="small">
         <a href="/">About the project</a>

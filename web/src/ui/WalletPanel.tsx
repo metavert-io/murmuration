@@ -50,7 +50,7 @@ export function WalletPanel({ sky }: { sky: Sky }) {
             </div>
           )}
           {wallet.held.length === 0 && (
-            <p className="small">None of this wallet's tokens are in tonight's sky. The flock changes every hour.</p>
+            <p className="small">None of this wallet's tokens are in tonight's sky. The flock changes through the day.</p>
           )}
           <ul className="kin">
             {wallet.held.map((h) => (

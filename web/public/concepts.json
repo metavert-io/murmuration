@@ -149,7 +149,7 @@
       "line": "Every trade, a spark.",
       "poem": "Each trade on a token's busiest pool throws a spark from its light: warm ones rise on buys, cool ones fall on sells. The bigger the trade, the brighter the spark. Watch long enough and you can see where attention is landing right now.",
       "reveals": "Live activity: which tokens are being bought or sold this minute, and how hard. A token throwing mostly warm sparks is seeing net buying in its main pool.",
-      "analysis": "CoinGecko's live trade stream covers the 40 busiest pools in the sky. Each trade arrives within seconds with its size and side.",
+      "analysis": "The brain's shared trade stream covers the busiest pools in the sky: one upstream subscription in the brain, relayed to every viewer. Each trade arrives within seconds with its size and side.",
       "math": "Spark size follows the logarithm of the trade's dollar value, so a $10 trade and a $100,000 trade are both visible without either drowning the other. Direction follows the side relative to the token: a buy throws warm and up, a sell cool and down.",
       "video": null,
       "poster": null
