@@ -2,7 +2,7 @@ import { clock, useUI } from '../state'
 import type { LiveTrade } from '../types'
 import { sound } from './audio'
 
-/** Listens to the server's relay of CoinGecko's live trade stream. */
+/** Listens to the server's relay of the brain's live trade stream. */
 export function startLive() {
   let ws: WebSocket | null = null
   let delay = 1000

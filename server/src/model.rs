@@ -1,4 +1,4 @@
-//! Shapes shared by ingest, analysis, storage and the HTTP API.
+//! Shapes shared by ingest, analysis and the HTTP API.
 
 use serde::{Deserialize, Serialize};
 
@@ -24,8 +24,15 @@ pub struct Token {
     pub buys_24h: u64,
     pub sells_24h: u64,
     pub traders_24h: u64,
-    /// Where we met it: "trending", "top", "new".
+    /// Where the brain met it: "top", "trending", "interest", ...
     pub sources: Vec<String>,
+    /// The brain's attention tier for its pool: "hot" (streamed from Solana),
+    /// "warm" (swept on a schedule) or "cold".
+    #[serde(default)]
+    pub tier: Option<String>,
+    /// Why the brain gave it that tier, in its own words.
+    #[serde(default)]
+    pub tier_reason: Option<String>,
 }
 
 /// Hourly closes and volumes, oldest first.
@@ -46,6 +53,9 @@ pub struct Trade {
     pub price_usd: f64,
     pub t: i64, // unix ms
     pub tx: String,
+    /// The brain's evidence hash: the exact provider response behind it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence: Option<String>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, Default)]
@@ -86,5 +96,6 @@ pub struct Harvest {
     pub fine: Vec<Series>,
     #[serde(default)]
     pub holdings: Vec<Holding>,
+    /// Requests made to the brain for this harvest.
     pub calls_spent: u64,
 }

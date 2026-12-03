@@ -1,15 +1,14 @@
 # Copy to fly.toml (gitignored) and set your own app name and region.
-# Run ONE machine: each machine harvests on its own schedule.
+# Murmuration keeps no data of its own; it reads from matrioshka-brain.
+# Stage MB_BASE_URL and MB_CLIENT_TOKEN as Fly secrets.
 app = "your-murmuration-app"
 primary_region = "iad"
 
 [build]
 
 [env]
-  MONGODB_DB = "murmuration"
-  HARVEST_EVERY_MINUTES = "60"
+  HARVEST_EVERY_MINUTES = "15"
   LIVE_POOLS = "40"
-  LIVE_CREDITS_PER_DAY = "4000"
 
 [http_service]
   internal_port = 8080

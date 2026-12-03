@@ -49,6 +49,8 @@ export interface WalletView {
   sol: number
   held: { index: number; amount: number; usd: number }[]
   unseen: number
+  /** Mints this wallet holds that aren't in the sky, largest holdings first. */
+  unseenMints: string[]
   totalUsd: number
   beta: number | null
   /** Value-weighted First Wing rank, 0 = first movers, 1 = last echoes. */

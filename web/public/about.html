@@ -185,7 +185,7 @@
   <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
-        <a class="pill" href="#data"><span>Solana’s long tail, redrawn every hour</span><span class="muted">Where the data comes from</span></a>
+        <a class="pill" href="#data"><span>Solana’s long tail, redrawn every quarter hour</span><span class="muted">Where the data comes from</span></a>
         <h1 id="hero-h">Solana’s market, in flight</h1>
         <p class="hero__lead">Every token is a light. They gather where their prices move together, drift apart where they don’t, and throw a spark with every trade. Watch the long tail breathe, turn and scatter, live.</p>
         <div class="btn-row"><a class="btn btn--primary" href="/sky">Open the sky<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#forms">Learn to read it</a></div>
@@ -398,14 +398,14 @@
   <section class="section" id="data" aria-labelledby="data-h">
     <div class="wrap">
       <div class="grid">
-        <h2 id="data-h" class="span-5">The data: real trades, redrawn every hour</h2>
+        <h2 id="data-h" class="span-5">The data: what a watching mind sees</h2>
         <div class="span-6 start-7 stack-4">
-          <p>Everything you see comes from the chain. Every hour a Rust server gathers Solana’s busiest, newest and longest-lived pools, two weeks of prices, the last few hundred trades in each, and who holds what. Between redraws, live trades stream in as they happen.</p>
+          <p>Everything you see comes from the chain, as matrioshka-brain perceives it. The brain watches Solana’s busiest, newest and longest-lived pools all day, remembers what it saw and when it saw it, and keeps the evidence for every number. Murmuration asks it for two weeks of prices, the last few hundred trades in each pool, and who holds what, and redraws the sky every quarter hour. Between redraws, live trades stream in from the brain as they happen.</p>
           <p>On-chain data provided by <a class="link" href="https://www.geckoterminal.com" rel="noopener">GeckoTerminal</a>. Powered by <a class="link" href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>.</p>
         </div>
       </div>
       <div class="frame dg-frame fill">
-        <div class="dg" data-diagram><script type="application/json">{"layout": "fanin", "alt": "Pools, two weeks of prices, recent trades, holders and live trades flow into the Rust server, which redraws the sky every hour.", "sources": [{"label": "Pools", "sub": "busiest, newest, oldest"}, {"label": "Prices", "sub": "14 days, hourly"}, {"label": "Trades", "sub": "who traded what"}, {"label": "Holders", "sub": "who holds what"}], "target": {"label": "Rust server", "icon": "rust"}, "then": {"label": "The sky", "icon": "threejs", "meta": "hourly"}}</script></div>
+        <div class="dg" data-diagram><script type="application/json">{"layout": "fanin", "alt": "Pools, two weeks of prices, recent trades and holders flow into matrioshka-brain, which Murmuration reads to redraw the sky every quarter hour.", "sources": [{"label": "Pools", "sub": "busiest, newest, oldest"}, {"label": "Prices", "sub": "14 days, hourly"}, {"label": "Trades", "sub": "who traded what"}, {"label": "Holders", "sub": "who holds what"}], "target": {"label": "matrioshka-brain", "icon": "rust"}, "then": {"label": "The sky", "icon": "threejs", "meta": "every 15 min"}}</script></div>
       </div>
     </div>
   </section>
@@ -420,7 +420,7 @@
         <div class="faq span-6 start-7">
           <div class="faq__item"><h3>Does connecting a Solana wallet sign anything?</h3><p>No. Murmuration reads public balances only. You can also paste any address.</p></div>
           <div class="faq__item"><h3>Is every pattern in the sky real?</h3><p>Each one is tested against what chance would produce, and the sky says so when a pattern doesn’t clear that bar. Counterpoint’s duets, this fortnight, don’t.</p></div>
-          <div class="faq__item"><h3>How fresh is it?</h3><p>Redrawn every hour; holders every six. Trades in between arrive live as sparks: buys rise warm, sells fall cool.</p></div>
+          <div class="faq__item"><h3>How fresh is it?</h3><p>Redrawn every quarter hour from what the brain has seen. Trades in between arrive live as sparks: buys rise warm, sells fall cool.</p></div>
           <div class="faq__item"><h3>Can it tell me what to buy?</h3><p>No. It shows how prices, traders and holders moved together, not where any token goes next. “Turns first” describes timing alone.</p></div>
         </div>
       </div>

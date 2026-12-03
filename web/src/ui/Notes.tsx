@@ -14,7 +14,7 @@ export function Notes({ sky }: { sky: Sky }) {
       <p className="eyebrow">Liner notes</p>
       <h2>What the flock did this fortnight</h2>
       <p className="muted small">
-        Every figure below is computed from Solana’s on-chain prices, trades and holders, refreshed each hour.
+        Every figure below is computed from Solana’s on-chain prices, trades and holders as matrioshka-brain perceives them, refreshed every quarter hour.
       </p>
       <ol className="notes">
         {sky.insights.map((ins, k) => {

@@ -4,7 +4,7 @@
 
 https://github.com/user-attachments/assets/414ce406-fa10-4b89-9151-8d2ca26c2607
 
-Murmuration turns Solana’s long tail, its busiest, newest and longest-lived tokens, into a living 3D murmuration. Where each token flies is computed from how its price moves with every other token's. The threads between tokens come from correlation and from the wallets that trade them. Live trades arrive as sparks. Underneath is real mathematics: random matrix theory, spectral embedding, phase synchronisation, delay embeddings. Each of these answers a plain question about the market:
+Murmuration turns Solana’s long tail, its busiest, newest and longest-lived tokens, into a living 3D murmuration. It is an app built on **matrioshka-brain**, a system that watches Solana's markets and serves what it perceives through a data API: Murmuration gathers nothing itself and keeps no database, and every price, trade, wallet and holder it shows comes from the brain. Where each token flies is computed from how its price moves with every other token's. The threads between tokens come from correlation and from the wallets that trade them. Live trades arrive as sparks. Underneath is real mathematics: random matrix theory, spectral embedding, phase synchronisation, delay embeddings. Each of these answers a plain question about the market:
 
 - **How much of the long tail is really one bet?** The first eigenmode of the correlation matrix (the "market mode") explains about a third of all hourly movement. Tokens that follow it fly at the core; loners fly at the rim.
 - **Which tokens move together for reasons no category label names?** Eigenmodes that rise above the Marchenko–Pastur noise ceiling are real "tides". In the first run, tokenized stocks (TSLA, SPY, SpaceX tokens) formed their own tide, moving against a group of BTC wrappers and memecoins.
@@ -18,49 +18,48 @@ Murmuration turns Solana’s long tail, its busiest, newest and longest-lived to
 ## What you can do
 
 - **Read the sky's own ticker.** With *Skywriting* on, the token that moved most in the last hour sends its starlings out to spell its name and its move across the dusk, then they fray back home; very large live trades write themselves too. In the replay, it writes what was moving at that hour.
-- **Watch it live.** Trades from CoinGecko's WebSocket fly off their token as sparks: warm ones rise on buys, cool ones fall on sells. Each light pulses on its token's phase, so tokens in step blink together.
+- **Watch it live.** Trades from the brain's shared stream fly off their token as sparks: warm ones rise on buys, cool ones fall on sells. Each light pulses on its token's phase, so tokens in step blink together.
 - **Replay two weeks.** The timeline is the flock's synchrony over 14 days. Press *Replay* and the flock re-forms every six hours from a rolling 72-hour window. Frames are Procrustes-aligned so the motion stays continuous. Tokens launched in the window appear the hour their pool first traded.
 - **Fly to a token.** Click a light. The camera flies to it and draws its **attractor**: a Takens delay embedding of its own five-minute price swell, where rhythm draws loops and noise draws a tangle. The panel shows how much it follows the market, its tide, its memory (Hurst exponent by detrended fluctuation analysis) and its order (permutation entropy). **→** follows its strongest tie to the next token and **←** walks back, so you can travel the market token by token.
 - **See who turns first.** *Who turns first* tilts the sky: first movers rise, echoes sink, and streams run from each leader to its followers (gold where the lead fits the overall cascade, aqua where it circulates). Choose a token with it on and its followers light up in the order they echoed it, one hop and then two, timed by the measured lags.
 - **Feel the gravity.** *Gravity wells* pulls each token's starlings inward by how tightly it is held, and rings it with a halo: gold when its holder count is growing, ember when it is shrinking.
 - **Hear the counterpoint.** *Counterpoint* winds gold and aqua strands between pairs of tokens that move together at one tempo and against each other at another. A tempo dial shows each voice, *Listen* plays them, and the panel states plainly whether this fortnight's duets beat chance (so far they don't).
 - **Ask what anything means.** Every layer and section has an ⓘ: a short poem for what you're seeing, what it reveals about the market, how it's found, the mathematics underneath, and a short animation that shows the idea moving. The [project page](web/public/about.html) tells the same story for visitors.
+- **See what the brain sees.** Each token's panel shows how closely the brain is watching its pool (hot pools are read live from their vaults on Solana; warm ones are swept on a schedule) and the brain's own readings: what a $1,000 swap would cost, buy pressure, trades a minute, new traders. In the replay these are the readings as the brain knew them at that hour, never anything it learned later. Its latest trades each link to the exact provider response the brain recorded, so any number can be checked.
 - **Read the liner notes.** The Notes panel lists the current findings. Every number is computed from the live data, and clicking a finding lights up its tokens or moves the replay to its hour.
-- **Bring your wallet.** Connect Phantom or Solflare, or paste any address. Your tokens light up in the flock, and you see your holdings' value-weighted correlation with the market mode: how much of your wallet is one bet. Read-only; nothing is signed.
+- **Bring your wallet.** Connect Phantom or Solflare, or paste any address. Your tokens light up in the flock, and you see your holdings' value-weighted correlation with the market mode: how much of your wallet is one bet. Tokens you hold outside the sky can be looked up and handed to the brain to watch; they join the flock once it has a day of their history. Read-only; nothing is signed.
 - **Listen.** *Sound* turns each live trade into a plucked note (the tide picks the pitch, buys sound an octave up) over a drone that opens as synchrony rises.
 - **Keep a moment.** *Save postcard* downloads the current view as a captioned PNG. Links share a token (`#t=<mint>`) or an hour (`?h=<hour>`).
 
 ![Flying to a token: BOME's attractor and character](docs/screenshots/dive.jpg)
 
-## How CoinGecko API is used
+## Where the data comes from
 
-Every number in Murmuration comes from the CoinGecko API (Pro, Analyst plan):
+Murmuration is a client of matrioshka-brain's data API (`/api/v1`). The brain gathers from CoinGecko's on-chain API (GeckoTerminal) and from Solana itself, records every raw response as evidence, and serves the result to any number of apps, so one set of provider calls feeds them all.
 
-| Endpoint | Used for |
+| Brain route | Used for |
 |---|---|
-| `/onchain/networks/solana/trending_pools` (24h and 1h) | Who is in the flock right now |
-| `/onchain/networks/solana/pools?sort=h24_volume_usd_desc` | The busiest pools |
-| `/onchain/pools/megafilter` (Solana, ≥ $50K reserve, ≥ 14 days old) | The established body of the flock |
-| `/onchain/networks/solana/new_pools` | Fledglings |
-| `/onchain/networks/solana/pools/{pool}/ohlcv/hour` (336 candles) | 14 days of hourly prices: correlation, eigenmodes, layout, phases, Hurst, entropy |
-| `/onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=5` (576 candles) | 48 hours of five-minute prices: who turns first, and the attractor you see when you fly to a token |
-| `/onchain/networks/solana/pools/{pool}/trades` | The last 300 trades per pool, with signer wallets: the currents and wallet bridges |
-| `/onchain/networks/solana/tokens/{mint}/info` | Holder count and how supply splits across the top 10, 11–20 and 21–40 holders: gravity wells |
-| `/onchain/networks/solana/tokens/{mint}/holders_chart?days=30` | Holder growth over 7 and 30 days |
-| `/onchain/networks/solana/tokens/{mint}/top_traders?sort=realized_pnl_usd_desc` | The 50 most profitable wallets per token: apex wallets |
-| WebSocket `OnchainTrade` (G2) | Live trades for the 40 busiest pools, relayed to browsers |
+| `GET /universe` | Who is in the flock: the brain's hot and warm pools (top volume, trending, established, new and pinned), with token metadata, 24 h statistics and attention tiers |
+| `GET /bars?pools=…&tf=1h` | 14 days of hourly prices: correlation, eigenmodes, layout, phases, Hurst, entropy |
+| `GET /bars?pools=…&tf=5m` | 48 hours of five-minute prices: who turns first, and the attractor you see when you fly to a token |
+| `GET /trades?pools=…` | The latest 300 trades per pool, with signer wallets: currents and wallet bridges |
+| `GET /holders?pools=…` | Holder counts, top holders, 30 days of holder history and the most profitable traders: gravity wells and apex wallets |
+| `GET /pools/{pool}/features?at=` | The brain's point-in-time readings for a token, as of now or as of the replay's hour |
+| `GET /api/evidence/{hash}` | The exact provider response behind a trade |
+| `GET /resolve?mint=` and `POST /interest` | Finding a pool for a token in a visitor's wallet, and asking the brain to watch it |
+| `GET /stream` (WebSocket) | Live trades for the busiest pools, relayed to browsers |
 
-The server gathers about 380 calls' worth of data each hour, plus about 300 for holders every six hours. It opens the WebSocket only while someone is watching and stops at a daily credit cap (`LIVE_CREDITS_PER_DAY`). The API key never reaches the browser. Data is attributed wherever it is shown: "On-chain data provided by GeckoTerminal" and "Powered by CoinGecko API".
+A harvest takes about a dozen requests to the brain and rebuilds the sky every 15 minutes. Murmuration holds a client token for the brain (never sent to the browser) and spends no provider credits of its own. The data underneath is CoinGecko's and is attributed wherever it is shown: "On-chain data provided by GeckoTerminal" and "Powered by CoinGecko API".
 
 ## How Solana is used
 
-- **Solana on-chain data is the subject.** Every token, pool, candle, trade and wallet comes from Solana DEXes (Raydium, Orca, Meteora, PumpSwap and others), through CoinGecko's on-chain API with network `solana`.
+- **Solana on-chain data is the subject.** Every token, pool, candle, trade and wallet comes from Solana DEXes (Raydium, Orca, Meteora, PumpSwap and others), as perceived by the brain through CoinGecko's on-chain API and Solana RPC.
 - **Wallets are first-class.** Currents are built from Solana signer addresses in recent trades. Wallets active across most of the flock are counted as machines (routers, bots, market makers) and left out. Every wallet and token links to Solscan.
 - **Connect your own wallet.** Phantom or Solflare (or a pasted address) is read over Solana JSON-RPC (`getBalance`, `getTokenAccountsByOwner` for SPL Token and Token-2022), and your holdings are placed in the flock.
 
 ## The method, briefly
 
-1. **Universe.** Trending, top-volume, established and new Solana pools; one pool per token (the deepest). Pools with under $25K reserve, implausible reserves or no volume are skipped, and pegged assets (stablecoins, yield dollars) are dropped by price behaviour.
+1. **Universe.** The brain's hot and warm Solana pools; one pool per token (a hot pool first, otherwise the deepest). Pools with under $25K reserve, implausible reserves or no volume are skipped, and pegged assets (stablecoins, yield dollars) are dropped by price behaviour.
 2. **Returns.** Hourly log returns on a common 14-day grid. An hour without a trade keeps the last price. Returns are standardised and clipped at ±5σ so one rug-pull candle can't own a correlation.
 3. **Market mode and tides.** Eigen-decomposition of the correlation matrix. Eigenvalues above the Marchenko–Pastur bound λ₊ = (1 + √(N/T))² are signal. Each token's correlation with the first mode is its *β*; later significant modes are tides.
 4. **Layout.** The market mode is removed, the residual correlations are turned into distances √(2(1−ρ)), and classical MDS gives 3D directions. Radius grows as β shrinks. Rolling 72-hour windows, Procrustes-aligned frame to frame, make the replay.
@@ -80,33 +79,32 @@ The numerical core has unit tests (`cd server && cargo test`).
 
 ## Run it
 
-You need Rust (1.85+), Node 22+, a CoinGecko API key (Analyst plan or above) and MongoDB.
+You need Rust (1.85+), Node 22+ and a running matrioshka-brain to read from (its data API URL, and optionally a client token for pinning and higher rate limits).
 
 ```bash
-cp .env.example .env          # add COINGECKO_API_KEY and MONGODB_URI
+cp .env.example .env          # set MB_BASE_URL (and MB_CLIENT_TOKEN)
 ./scripts/dev.sh              # API on 127.0.0.1:4331; project page at http://127.0.0.1:4330, the sky at /sky
 ```
 
-The first harvest takes about two minutes; the page waits for it. Other commands:
+The first sky is built a second or two after start. Other commands:
 
 ```bash
 cd server
-cargo test                                   # numerical unit tests
-cargo run --release -- --harvest-once        # one harvest, then exit
-cargo run --release -- --rebuild             # recompute the sky from stored data (no API calls)
+cargo test                                   # numerical and parsing unit tests
+cargo run --release -- --harvest-once        # one harvest from the brain: print what the sky found, then exit
 ```
 
-For production, build the web app (`cd web && npm run build`) and set `STATIC_DIR=web/dist`; the Rust server then serves the project page at `/`, the sky at `/sky` and the API, from one port. The `Dockerfile` builds both into one image; `fly.toml.example` is a starting point for Fly.io (run one machine: each one harvests on its own schedule).
+For production, build the web app (`cd web && npm run build`) and set `STATIC_DIR=web/dist`; the Rust server then serves the project page at `/`, the sky at `/sky` and the API, from one port. The `Dockerfile` builds both into one image; `fly.toml.example` is a starting point for Fly.io.
 
 ## Stack
 
-- **Backend:** Rust: axum, tokio, reqwest, tokio-tungstenite, nalgebra (eigen-decomposition, SVD), rustfft (Hilbert transform), MongoDB driver.
+- **Backend:** Rust: axum, tokio, reqwest, tokio-tungstenite, nalgebra (eigen-decomposition, SVD), rustfft (Hilbert transform). No database: the sky lives in memory and is rebuilt from the brain.
 - **Frontend:** React 19, TypeScript, Three.js through react-three-fiber, custom GLSL for the starlings, currents and sparks; postprocessing bloom; Web Audio.
-- **Storage:** MongoDB keeps the latest sky (so a restart serves at once), a log of every run, and the raw series and trades.
+- **Data:** matrioshka-brain's `/api/v1`, over HTTPS and WebSocket.
 
 ## Built for
 
-Long Tail, the CoinGecko API hackathon on Solana (Analytics, Data & Media track), 1–15 December 2026. Everything in this repository was built from 1 December.
+Murmuration was built from 1 December 2026 during Long Tail, the CoinGecko API hackathon on Solana, as the first app built on matrioshka-brain.
 
 Data: [GeckoTerminal](https://www.geckoterminal.com) and the [CoinGecko API](https://www.coingecko.com/en/api).
 

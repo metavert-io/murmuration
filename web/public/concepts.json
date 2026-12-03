@@ -149,7 +149,7 @@
       "line": "Every trade, a spark.",
       "poem": "Each trade on a token's busiest pool throws a spark from its light: warm ones rise on buys, cool ones fall on sells. The bigger the trade, the brighter the spark. Watch long enough and you can see where attention is landing right now.",
       "reveals": "Live activity: which tokens are being bought or sold this minute, and how hard. A token throwing mostly warm sparks is seeing net buying in its main pool.",
-      "analysis": "CoinGecko's live trade stream covers the 40 busiest pools in the sky. Each trade arrives within seconds with its size and side.",
+      "analysis": "The brain's shared trade stream covers the busiest pools in the sky: one upstream subscription in the brain, relayed to every viewer. Each trade arrives within seconds with its size and side.",
       "math": "Spark size follows the logarithm of the trade's dollar value, so a $10 trade and a $100,000 trade are both visible without either drowning the other. Direction follows the side relative to the token: a buy throws warm and up, a sell cool and down.",
       "video": null,
       "poster": null
@@ -173,6 +173,17 @@
       "reveals": "Your hidden concentration. Five different tokens can still be one bet if they all sit near the core. Your wallet's value-weighted beta says how much of it moves with the market; its timing says whether you hold first movers or echoes.",
       "analysis": "Balances are read from Solana directly: SOL and every SPL and Token-2022 account. Nothing is signed and nothing is stored. Holdings are matched to tokens in the sky and weighted by their dollar value.",
       "math": "Value-weighted beta is the sum of each holding's dollar value times its beta, divided by the total value of holdings that have a beta. Timing is the same average over each token's rank from first mover (0%) to last echo (100%) over the last 48 hours.",
+      "video": null,
+      "poster": null
+    },
+    {
+      "id": "brain",
+      "title": "The brain's view",
+      "line": "Everything the sky knows, it learns from a mind that watches the chain.",
+      "poem": "Murmuration doesn't gather anything itself. It asks a larger mind, matrioshka-brain, which watches Solana's markets all day and remembers what it saw and when it saw it. The flock you see is that memory, made visible.",
+      "reveals": "How the brain is paying attention to each token. Hot pools are read straight from their vaults on Solana as they change; warm ones are swept on a schedule. Its readings show how much a swap would move the price, who is buying, and how many new faces are trading, as they stood at the moment under the playhead. Each trade links to the exact response the brain recorded.",
+      "analysis": "The brain records every observation with two times: when it happened in the market, and when the brain could first have known it. Its features (price impact from on-chain reserves, buy pressure, unique and new traders, short-horizon returns and volatility, CoinGecko's price against the vaults') are computed from those observations in the order the brain learned them. Asking for a moment returns what the brain knew then and nothing later, which is what makes a replay honest.",
+      "math": "Each feature vector is computed incrementally over rolling time windows (sums, means, variances and sets of distinct traders) from events ordered by when the brain could first have known them, and tagged with a hash of the feature definitions that produced it. Price impact is worked out from the pool's own vault balances with the constant-product rule (base × quote = k), before fees: the cost of buying $1,000 against the reserves as they stand. Every raw provider response is stored under its BLAKE3 hash, and each trade or number cites the hash of the response it came from.",
       "video": null,
       "poster": null
     }
