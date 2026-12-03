@@ -18,6 +18,9 @@ export interface Token {
   sells_24h: number
   traders_24h: number
   sources: string[]
+  /** The brain's attention tier for this pool. */
+  tier?: 'hot' | 'warm' | 'cold' | null
+  tier_reason?: string | null
   born: number | null
   role: 'sun' | 'flock' | 'fledgling'
   beta: number | null

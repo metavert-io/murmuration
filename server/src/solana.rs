@@ -29,7 +29,7 @@ type Result<T> = std::result::Result<T, WalletError>;
 const TOKEN_PROGRAM: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 const TOKEN_2022: &str = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 
-fn valid_address(a: &str) -> bool {
+pub fn looks_like_address(a: &str) -> bool {
     (32..=44).contains(&a.len())
         && a.chars().all(|c| c.is_ascii_alphanumeric() && !matches!(c, '0' | 'O' | 'I' | 'l'))
 }
@@ -44,7 +44,7 @@ async fn rpc(http: &reqwest::Client, url: &str, method: &str, params: Value) -> 
 }
 
 pub async fn holdings(http: &reqwest::Client, url: &str, owner: &str) -> Result<Value> {
-    if !valid_address(owner) {
+    if !looks_like_address(owner) {
         return Err(WalletError::BadAddress);
     }
     let lamports = rpc(http, url, "getBalance", json!([owner]))

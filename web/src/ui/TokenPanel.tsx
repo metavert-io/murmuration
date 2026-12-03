@@ -3,6 +3,7 @@ import { clock, useUI } from '../state'
 import { fmtUsd, kin, priceAt, short } from '../lib/sky'
 import { useShape } from '../scene/Attractor'
 import type { LiveTrade, Sky } from '../types'
+import { BrainView } from './BrainView'
 import { Icon } from './icons'
 
 /** The path walked with the arrow keys, so the left arrow can retrace it. */
@@ -195,6 +196,9 @@ export function TokenPanel({ sky, index }: { sky: Sky; index: number }) {
             </div>
           </>
         )}
+
+        <SectionHead title="The brain’s view" info="brain" />
+        <BrainView sky={sky} index={index} />
 
         <SectionHead title="Its shape" info="shape" />
         <p className="small muted">

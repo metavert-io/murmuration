@@ -403,6 +403,29 @@ p {
   padding: 3px 0;
   animation: panel-in 0.3s ease both;
 }
+.trades li:has(.evidence) {
+  grid-template-columns: 44px 1fr auto auto;
+}
+.trades .evidence {
+  color: var(--p-accent);
+  opacity: 0.8;
+}
+.trades .evidence:hover {
+  opacity: 1;
+}
+.tier {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.tier-hot {
+  color: var(--copper);
+}
+.tier-warm {
+  color: var(--p-accent);
+}
+.tier-cold {
+  color: var(--current);
+}
 .trades .buy span:first-child {
   color: #ffcf7a;
 }
