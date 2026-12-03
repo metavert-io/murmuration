@@ -90,8 +90,8 @@ impl Brain {
 
     /// GET raw bytes (for evidence), returning the content type too.
     pub async fn get_raw(&self, url_path: &str) -> Result<(String, bytes::Bytes)> {
-        // Evidence lives beside the versioned API: /api/evidence/{hash}.
-        let root = self.base.trim_end_matches("/v1");
+        // Evidence lives beside the versioned API: `{origin}/api/evidence/{hash}`.
+        let root = self.base.trim_end_matches("/api/v1");
         self.calls.fetch_add(1, Ordering::Relaxed);
         let mut r = self.http.get(format!("{root}{url_path}"));
         if let Some(t) = &self.token {
@@ -110,15 +110,16 @@ impl Brain {
         Ok((ct, r.bytes().await?))
     }
 
-    /// Ask the brain to keep tracking pools for `ttl` seconds (needs the token).
-    pub async fn interest(&self, pools: &[String], ttl: i64) -> Result<Value> {
+    /// Ask the brain to keep tracking pools or mints (`key` = "pools" or
+    /// "mints") for `ttl` seconds. Needs the client token.
+    pub async fn interest(&self, key: &str, addrs: &[String], ttl: i64) -> Result<Value> {
         if self.token.is_none() {
             return Err(anyhow!("no client token: set MB_CLIENT_TOKEN"));
         }
         self.calls.fetch_add(1, Ordering::Relaxed);
         let r = self
             .req(reqwest::Method::POST, "/interest")
-            .json(&serde_json::json!({ "pools": pools, "ttl": ttl }))
+            .json(&serde_json::json!({ key: addrs, "ttl": ttl }))
             .send()
             .await?;
         let code = r.status();

@@ -1,6 +1,7 @@
 import { useUI } from '../state'
 import { fmtUsd, short } from '../lib/sky'
 import type { Sky } from '../types'
+import { Outside } from './Outside'
 
 /** Your wallet in the flock: how much of it is one bet, and whether it moves early or late. */
 export function WalletPanel({ sky }: { sky: Sky }) {
@@ -63,6 +64,7 @@ export function WalletPanel({ sky }: { sky: Sky }) {
             ))}
           </ul>
           {wallet.held.length > 0 && <p className="small muted">Your tokens stay lit in the sky while this panel is open.</p>}
+          <Outside key={wallet.owner} mints={wallet.unseenMints ?? []} />
           <div className="wallet-actions">
             <button className="btn" onClick={() => setConnecting(true)}>
               Another wallet

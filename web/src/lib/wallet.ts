@@ -92,10 +92,12 @@ export async function readWallet(sky: Sky, owner: string): Promise<WalletView> {
   const byMint = new Map(sky.tokens.map((t, i) => [t.id, i]))
   const held: WalletView['held'] = []
   let unseen = 0
+  const outside: { mint: string; amount: number }[] = []
   for (const t of body.tokens as { mint: string; amount: number }[]) {
     const i = byMint.get(t.mint)
     if (i == null) {
       unseen++
+      outside.push(t)
       continue
     }
     held.push({ index: i, amount: t.amount, usd: t.amount * sky.tokens[i].price_usd })
@@ -141,5 +143,7 @@ export async function readWallet(sky: Sky, owner: string): Promise<WalletView> {
       }
     }
   }
-  return { owner, sol: body.sol, held, unseen, totalUsd, beta: den > 0 ? num / den : null, timing: td > 0 ? tn / td : null }
+  // No prices for tokens outside the sky; the biggest balances come first.
+  const unseenMints = outside.sort((a, b) => b.amount - a.amount).map((t) => t.mint)
+  return { owner, sol: body.sol, held, unseen, unseenMints, totalUsd, beta: den > 0 ? num / den : null, timing: td > 0 ? tn / td : null }
 }

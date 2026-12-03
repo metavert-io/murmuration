@@ -45,6 +45,11 @@ fn token_of(p: &Value) -> Option<Token> {
     let st = &p["stats"];
     let base = &p["base"];
     let quote = &p["quote"];
+    // The brain's bars and trades are the base token's; a pool whose traded
+    // token is the quote can't be drawn from them.
+    if p["token_side"].as_str() == Some("quote") {
+        return None;
+    }
     let mint = s(&base["mint"])?;
     let sym = s(&base["symbol"])?;
     let price = f(&st["price_usd"]).unwrap_or(0.0);
@@ -238,21 +243,23 @@ pub async fn trades(brain: &Brain, tokens: &[Token], limit: usize) -> Result<Vec
 /// One token's holders as the brain reports them.
 fn parse_holding(id: &str, h: &Value) -> Option<Holding> {
     let info = &h["info"];
-    let top = h["top"]["top"].as_array();
+    // Top holders: `{holders: [{address, pct, label}]}` (or older `{top: [[address, pct, label]]}`).
+    let top = h["top"]["holders"].as_array().or_else(|| h["top"]["top"].as_array());
     if info.is_null() && top.is_none() {
         return None;
     }
-    // Top holders as (percent, label); pools and programs are labelled.
+    // Percent held by each top holder that is a wallet, in rank order. A
+    // labelled holder (the pool itself, a program) is not someone
+    // concentrating supply.
     let wallets: Vec<f64> = top
         .map(|a| {
             a.iter()
                 .filter_map(|r| {
-                    let r = r.as_array()?;
-                    let pct = f(r.get(1)?)?;
-                    // A labelled holder (the pool itself, a program) is not
-                    // a person concentrating supply.
-                    let labelled = r.get(2).map(|l| !l.is_null()).unwrap_or(false);
-                    (!labelled).then_some(pct)
+                    let (pct, label) = match r {
+                        Value::Array(x) => (x.get(1).and_then(f), x.get(2).cloned().unwrap_or(Value::Null)),
+                        _ => (f(&r["pct"]), r["label"].clone()),
+                    };
+                    (label.is_null()).then_some(pct).flatten()
                 })
                 .collect()
         })
@@ -269,7 +276,10 @@ fn parse_holding(id: &str, h: &Value) -> Option<Holding> {
     };
     let mut out = Holding {
         id: id.to_string(),
-        taken_at: unix_secs(&info["available_at"]).or_else(|| unix_secs(&h["top"]["available_at"])).unwrap_or(0),
+        taken_at: unix_secs(&info["at"])
+            .or_else(|| unix_secs(&info["available_at"]))
+            .or_else(|| unix_secs(&h["top"]["at"]))
+            .unwrap_or(0),
         holders: info["holders"].as_u64(),
         top10,
         top11_20,
@@ -450,5 +460,24 @@ mod tests {
         assert_eq!(h.top21_40, Some(20.0));
         assert_eq!(h.rest, Some(60.0));
         assert!(parse_holding("m", &json!({ "info": null, "top": null })).is_none());
+    }
+
+    #[test]
+    fn holders_current_shape() {
+        let h = parse_holding(
+            "m",
+            &json!({
+                "info": { "at": "2026-12-03T03:51:34+00:00", "holders": 825274, "top10_pct": 64.6, "gt_score": 89.6 },
+                "top": { "holders": [ { "address": "P", "pct": 80.0, "label": "LP" }, { "address": "A", "pct": 2.0, "label": null } ] },
+                "history": { "points": [[1793750400, 830010], [1793664000, 830014]] },
+                "top_traders": { "traders": [
+                    { "address": "W1", "realized_pnl_usd": 183.0 }, { "address": "W2", "realized_pnl_usd": -5.0 } ] }
+            }),
+        )
+        .unwrap();
+        assert_eq!(h.top10, Some(64.6));
+        assert_eq!(h.holder_history, vec![(1793664000, 830014), (1793750400, 830010)]);
+        assert_eq!(h.winners, vec![("W1".to_string(), 183.0)]);
+        assert_eq!(h.taken_at, 1796269894);
     }
 }

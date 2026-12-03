@@ -1117,3 +1117,25 @@ p {
     bottom: 190px;
   }
 }
+
+.outside {
+  margin-top: 18px;
+}
+.outside-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: grid;
+  gap: 6px;
+}
+.outside-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.btn-small {
+  padding: 4px 10px;
+  font-size: 12px;
+}

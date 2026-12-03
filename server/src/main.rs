@@ -82,6 +82,8 @@ struct AppState {
     fine_limit: limit::Limiter,
     /// Asking the brain to track a pool is the one write: keep it rare.
     pin_limit: limit::Limiter,
+    /// Looking up pools for a wallet's tokens can cost the brain a provider call each.
+    resolve_limit: limit::Limiter,
 }
 
 /// At most this many browsers on the live relay at once.
@@ -118,6 +120,7 @@ async fn main() -> anyhow::Result<()> {
         wallet_limit: limit::Limiter::new(12, Duration::from_secs(60)),
         fine_limit: limit::Limiter::new(40, Duration::from_secs(60)),
         pin_limit: limit::Limiter::new(6, Duration::from_secs(3600)),
+        resolve_limit: limit::Limiter::new(4, Duration::from_secs(3600)),
     });
 
     if once {
@@ -185,6 +188,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/features/registry", get(registry))
         .route("/api/evidence/{hash}", get(evidence))
         .route("/api/pin", axum::routing::post(pin))
+        .route("/api/resolve", get(resolve))
         .route("/api/wallet/{addr}", get(wallet))
         .route("/api/live", get(live_ws))
         .with_state(state.clone())
@@ -516,7 +520,11 @@ async fn evidence(
     };
     match st.brain.get_raw(&format!("/api/evidence/{h}")).await {
         Ok((ct, body)) => {
-            let ct = if ct.starts_with("application/json") { ct } else { "application/octet-stream".into() };
+            // Evidence is the provider's JSON; anything else means the brain
+            // answered with something we didn't ask for.
+            if !ct.starts_with("application/json") {
+                return brain_down(anyhow::anyhow!("evidence came back as {ct}"));
+            }
             ([(header::CONTENT_TYPE, ct), (header::CACHE_CONTROL, "public, max-age=86400, immutable".into())], body)
                 .into_response()
         }
@@ -526,11 +534,13 @@ async fn evidence(
 
 #[derive(serde::Deserialize)]
 struct PinBody {
-    pool: String,
+    pool: Option<String>,
+    mint: Option<String>,
 }
 
-/// Ask the brain to watch a pool for a day. The brain registers the interest
-/// and its universe picks the pool up within a couple of minutes.
+/// Ask the brain to watch a token (by mint) or a pool for a day. The brain
+/// registers the interest and its universe picks it up within a couple of
+/// minutes; the token joins the sky once it has a day of history.
 async fn pin(
     State(st): State<S>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
@@ -538,9 +548,15 @@ async fn pin(
     body: Result<Json<PinBody>, axum::extract::rejection::JsonRejection>,
 ) -> Response {
     let Ok(Json(b)) = body else {
-        return (StatusCode::BAD_REQUEST, Json(json!({ "error": "Send {\"pool\": \"<address>\"}." }))).into_response();
+        return (StatusCode::BAD_REQUEST, Json(json!({ "error": "Send {\"mint\": \"<address>\"} or {\"pool\": \"<address>\"}." })))
+            .into_response();
     };
-    if !solana::looks_like_address(&b.pool) {
+    let (key, addr_in) = match (&b.mint, &b.pool) {
+        (Some(m), _) => ("mints", m.clone()),
+        (None, Some(p)) => ("pools", p.clone()),
+        _ => return (StatusCode::BAD_REQUEST, Json(json!({ "error": "Name a mint or a pool." }))).into_response(),
+    };
+    if !solana::looks_like_address(&addr_in) {
         return (StatusCode::BAD_REQUEST, Json(json!({ "error": "That is not a Solana address." }))).into_response();
     }
     if !st.pin_limit.allow(&limit::visitor(&headers, &addr)) {
@@ -549,13 +565,51 @@ async fn pin(
     if !st.brain.has_token() {
         return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({ "error": "Pinning is off on this server." }))).into_response();
     }
-    match st.brain.interest(std::slice::from_ref(&b.pool), 86_400).await {
-        Ok(v) => Json(json!({ "ok": true, "pool": b.pool, "brain": v })).into_response(),
+    match st.brain.interest(key, std::slice::from_ref(&addr_in), 86_400).await {
+        Ok(v) => Json(json!({ "ok": true, key: [addr_in], "brain": v })).into_response(),
         Err(e) => {
             tracing::warn!(error = %e, "pin failed");
-            (StatusCode::BAD_GATEWAY, Json(json!({ "error": "The brain didn't take that pin. It may not know the pool yet." }))).into_response()
+            (StatusCode::BAD_GATEWAY, Json(json!({ "error": "The brain didn't take that pin. It may not find a pool for it." }))).into_response()
         }
     }
+}
+
+#[derive(serde::Deserialize)]
+struct ResolveQ {
+    mints: String,
+}
+
+/// The deepest pool the brain knows (or can find) for each of up to 12 mints.
+async fn resolve(
+    State(st): State<S>,
+    axum::extract::Query(q): axum::extract::Query<ResolveQ>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Response {
+    let mints: Vec<String> = q.mints.split(',').map(|m| m.trim().to_string()).filter(|m| solana::looks_like_address(m)).take(12).collect();
+    if mints.is_empty() {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "error": "No mints given." }))).into_response();
+    }
+    if !st.resolve_limit.allow(&limit::visitor(&headers, &addr)) {
+        return too_many();
+    }
+    let futs = mints.iter().map(|m| {
+        let brain = st.brain.clone();
+        let m = m.clone();
+        async move { brain.get("/resolve", &[("mint", m)]).await }
+    });
+    let found: Vec<serde_json::Value> = futures_util::future::join_all(futs)
+        .await
+        .into_iter()
+        .filter_map(|r| r.ok())
+        .filter(|v| v["pool"].is_string())
+        // A pool claiming over $1B of reserves for a token the brain doesn't
+        // already track is almost always a broken or spoofed listing (spam
+        // airdrops sit in such pools); don't offer it.
+        .filter(|v| !v["tier"].is_null() || brain::f(&v["reserve_usd"]).map(|r| r <= 1.0e9).unwrap_or(true))
+        .map(|v| json!({ "mint": v["mint"], "pool": v["pool"], "dex": v["dex"], "reserve_usd": v["reserve_usd"], "tier": v["tier"] }))
+        .collect();
+    Json(json!({ "found": found })).into_response()
 }
 
 async fn wallet(
