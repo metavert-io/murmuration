@@ -249,9 +249,11 @@ async fn harvest(state: &S) -> anyhow::Result<()> {
     let result = async {
         let h = ingest::harvest(&state.brain, state.cfg.universe_max).await?;
         // A harvest that came back thin (the brain restarting, still filling
-        // its history) must not replace a good sky.
+        // its history) must not replace a good sky. Young tokens with less
+        // than a day of bars are normal (they fly as fledglings), so ask for
+        // enough seasoned ones to shape a flock rather than a ratio.
         let usable = h.series.iter().filter(|s| s.close.len() >= 24).count();
-        if h.tokens.len() < 20 || usable * 10 < h.tokens.len() * 6 {
+        if h.tokens.len() < 20 || usable < 30 {
             anyhow::bail!("harvest too thin: {} tokens, {} usable series", h.tokens.len(), usable);
         }
         tracing::info!(tokens = h.tokens.len(), series = h.series.len(), holdings = h.holdings.len(), calls = h.calls_spent, "harvest gathered");
