@@ -2,7 +2,7 @@
 
 **Solana's long tail, flying as one flock.** Live at **[murmuration.metavert.io](https://murmuration.metavert.io)**.
 
-https://github.com/user-attachments/assets/414ce406-fa10-4b89-9151-8d2ca26c2607
+https://github.com/user-attachments/assets/55f5dd8e-3875-46d7-95fd-fe1e417031da
 
 Murmuration turns Solana’s long tail, its busiest, newest and longest-lived tokens, into a living 3D murmuration. It is an app built on **matrioshka-brain**, a system that watches Solana's markets and serves what it perceives through a data API: Murmuration gathers nothing itself and keeps no database, and every price, trade, wallet and holder it shows comes from the brain. Where each token flies is computed from how its price moves with every other token's. The threads between tokens come from correlation and from the wallets that trade them. Live trades arrive as sparks. Underneath is real mathematics: random matrix theory, spectral embedding, phase synchronisation, delay embeddings. Each of these answers a plain question about the market:
 
